@@ -1,0 +1,12 @@
+[
+  {"name": "Atlas OEM", "type": "manufacturer"},
+  {"name": "Corvid Fastener Co", "type": "manufacturer"},
+  {"name": "Tamsin Manufacturing", "type": "manufacturer"},
+  {"name": "Meridian Aero", "type": "distributor"},
+  {"name": "Larkspur Supply", "type": "distributor"},
+  {"name": "Velden Distribution", "type": "distributor"},
+  {"name": "Brightwater Aero", "type": "distributor"},
+  {"name": "Quillon Aviation Parts", "type": "distributor"},
+  {"name": "Harbor Surplus", "type": "surplus"},
+  {"name": "Osprey Lane Spares", "type": "surplus"}
+]

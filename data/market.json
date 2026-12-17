@@ -1,0 +1,18 @@
+[
+  {"part_number": "AN4-12A", "company": "Larkspur Supply", "company_ids": ["LRK01"], "condition": "NE", "listed": "2026-12-01", "email": "sales@larkspur.example", "preferred": true, "portal": false, "asked_on": "2026-12-02"},
+  {"part_number": "AN4-12A", "company": "Brightwater Aero", "company_ids": ["BWA01"], "condition": "NE", "listed": "2026-11-28", "email": "rfq@brightwater.example", "preferred": false, "portal": true, "asked_on": "2026-12-02"},
+
+  {"part_number": "MS28775-010", "company": "Atlas OEM", "company_ids": ["ATL01"], "condition": "NE", "listed": "2026-12-05", "email": "orders@atlas-oem.example", "preferred": true, "portal": true, "asked_on": "2026-12-08"},
+  {"part_number": "MS28775-010", "company": "Meridian Aero", "company_ids": ["MER01", "MER02"], "condition": "NE", "listed": "2026-12-06", "email": "quotes@meridian.example", "preferred": false, "portal": false, "asked_on": "2026-12-08"},
+
+  {"part_number": "NAS1611-011", "company": "Velden Distribution", "company_ids": ["VEL01"], "condition": "NE", "listed": "2026-12-01", "email": "sales@velden.example", "preferred": true, "portal": false, "asked_on": "2026-12-08"},
+  {"part_number": "NAS1611-011", "company": "Brightwater Aero", "company_ids": ["BWA01"], "condition": "NE", "listed": "2026-12-03", "email": "rfq@brightwater.example", "preferred": false, "portal": true, "asked_on": null},
+  {"part_number": "NAS1611-011", "company": "Larkspur Supply", "company_ids": ["LRK01"], "condition": "NE", "listed": "2026-11-30", "email": "sales@larkspur.example", "preferred": true, "portal": false, "asked_on": null},
+  {"part_number": "NAS1611-011", "company": "Atlas OEM", "company_ids": ["ATL01"], "condition": "NE", "listed": "2026-12-04", "email": "orders@atlas-oem.example", "preferred": true, "portal": true, "asked_on": null},
+
+  {"part_number": "MS35206-228", "company": "Larkspur Supply", "company_ids": ["LRK01"], "condition": "NE", "listed": "2026-12-02", "email": "sales@larkspur.example", "preferred": true, "portal": false, "asked_on": null},
+  {"part_number": "MS35206-228", "company": "Velden Distribution", "company_ids": ["VEL01"], "condition": "NE", "listed": "2026-12-05", "email": "sales@velden.example", "preferred": true, "portal": false, "asked_on": null},
+  {"part_number": "MS35206-228", "company": "Quillon Aviation Parts", "company_ids": ["QAP01"], "condition": "NE", "listed": "2026-11-25", "email": "parts@quillon.example", "preferred": false, "portal": false, "asked_on": null},
+  {"part_number": "MS35206-228", "company": "Corvid Fastener Co", "company_ids": ["CRV01"], "condition": "NE", "listed": "2026-12-06", "email": "sales@corvid.example", "preferred": false, "portal": true, "asked_on": null},
+  {"part_number": "MS35206-228", "company": "Osprey Lane Spares", "company_ids": ["OSP01"], "condition": "AR", "listed": "2026-12-01", "email": "info@ospreylane.example", "preferred": false, "portal": false, "asked_on": null}
+]

@@ -1,0 +1,18 @@
+[
+  {"req": "REQ-1001", "part_number": "NAS1149F0332P", "qty": 200, "condition": "NE", "status": "Under Review", "created": "2026-12-01"},
+  {"req": "REQ-1002", "part_number": "AN4-12A", "qty": 50, "condition": "NE", "status": "Under Review", "created": "2026-12-01"},
+  {"req": "REQ-1003", "part_number": "MS24665-302", "qty": 2000, "condition": "NE", "status": "Under Review", "created": "2026-12-02"},
+  {"req": "REQ-1004", "part_number": "MS29513-214", "qty": 300, "condition": "NE", "status": "Under Review", "created": "2026-12-02"},
+  {"req": "REQ-1005", "part_number": "AN3-6A", "qty": 100, "condition": "NE", "status": "Under Review", "created": "2026-12-03"},
+  {"req": "REQ-1006", "part_number": "NAS6603-5", "qty": 50, "condition": "NE", "status": "Under Review", "created": "2026-12-03"},
+  {"req": "REQ-1007", "part_number": "MS9068-012", "qty": 100, "condition": "NE", "status": "Under Review", "created": "2026-12-04"},
+  {"req": "REQ-1008", "part_number": "MS20470AD4-6", "qty": 5000, "condition": "NE", "status": "Under Review", "created": "2026-12-04"},
+  {"req": "REQ-1009", "part_number": "AN6289-4", "qty": 40, "condition": "NE", "status": "Under Review", "created": "2026-12-07"},
+  {"req": "REQ-1010", "part_number": "MS28775-010", "qty": 500, "condition": "NE", "status": "Under Review", "created": "2026-12-07"},
+  {"req": "REQ-1011", "part_number": "NAS1611-011", "qty": 300, "condition": "NE", "status": "Under Review", "created": "2026-12-08"},
+  {"req": "REQ-1012", "part_number": "MS35206-228", "qty": 100, "condition": "NE", "status": "Under Review", "created": "2026-12-08"},
+  {"req": "REQ-1013", "part_number": "AN525-10R8", "qty": 200, "condition": "NE", "status": "Under Review", "created": "2026-12-09"},
+  {"req": "REQ-1014", "part_number": "NAS1352-3-8P", "qty": 100, "condition": "NS", "status": "Under Review", "created": "2026-12-09"},
+  {"req": "REQ-1015", "part_number": "AN816-4D", "qty": 60, "condition": "NE", "status": "Under Review", "created": "2026-12-10"},
+  {"req": "REQ-1016", "part_number": "MS27039-1-08", "qty": 100, "condition": "NE", "status": "Under Review", "created": "2026-12-10"}
+]

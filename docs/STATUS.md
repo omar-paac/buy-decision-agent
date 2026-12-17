@@ -4,6 +4,7 @@
 
 - Task 1 drafted in `README.md`: problem, why, current-workflow diagram, success criteria, business rules. 19 seed cases in `evals/seed.jsonl`. Data shapes in `docs/DATA.md`.
 - Tasks 2–7: not started. Checklist in `docs/CHALLENGE.md`.
+- Synthetic data, step 1 done: the 16 seed REQs (REQ-1001..1016) in `data/*.json`, with quotes, market listings, companies and one buyer memory. `app/rules.py` computes trace, markup, buy qty, lead-time cover and a rules-only decision; `uv run pytest` checks each seed REQ gives its expected decision (17 pass). uv project on Python 3.13.
 
 ## Decisions (Omar, 2026-12-16)
 
@@ -21,10 +22,12 @@
 1. Customer-demand window: 12 months (today) or 3 months like the quantity rule?
 2. Is × 1.20 the real price floor? The repo is public; a made-up nearby value is fine if not.
 3. Fill in the course's "Getting to Concreteness" form.
+4. Price rule says "checked against the market", but marketplace listings carry no prices (like the real ILS search). Today the code checks last sell price only. Drop "checked against the market", or add a market price field?
+5. The rules code flags an alternate-PN quote directly (`pn_match`), so S09 isn't much of a trap if the tool returns that flag. Keep the flag (safer) and let the buy notes explain it, or leave it for the agent to notice?
 
 ## Next
 
-1. Synthetic data: 30–40 REQs with figures, 2–6 quotes each with trace chains, mock marketplace listings, 25–40 buy notes (lessons such as "a quote far below the rest may be for an alternate PN", "Meridian resells Atlas stock"). Built around the seed cases.
+1. Synthetic data, step 2: about 20 more REQs (REQ-1017+) for a 35–40 REQ test set, then 25–40 buy notes and the purchasing SOP (lessons such as "a quote far below the rest may be for an alternate PN", "Meridian resells Atlas stock").
 2. Task 2 (harness design) and Task 3 (data strategy) in the README.
 3. Build, deploy, trace; then evals and improvement; then hand-off; then the Loom.
 
