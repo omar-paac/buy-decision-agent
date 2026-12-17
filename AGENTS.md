@@ -12,6 +12,8 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 ## Layout
 
 - `README.md`: the challenge write-up, task by task.
+- `docs/STATUS.md`: where we are, decisions, open questions, next steps. Keep it current.
+- `docs/CHALLENGE.md`: what the certification requires, as a checklist.
 - `docs/DATA.md`: the synthetic data shapes and the tools that serve them.
 - `evals/seed.jsonl`: Task 1 seed cases with expected decisions.
 
