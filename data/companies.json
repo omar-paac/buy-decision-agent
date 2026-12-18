@@ -8,5 +8,7 @@
   {"name": "Brightwater Aero", "type": "distributor"},
   {"name": "Quillon Aviation Parts", "type": "distributor"},
   {"name": "Harbor Surplus", "type": "surplus"},
-  {"name": "Osprey Lane Spares", "type": "surplus"}
+  {"name": "Osprey Lane Spares", "type": "surplus"},
+  {"name": "Stellan Aviation Supply", "type": "competitor"},
+  {"name": "Redfern Aero Parts", "type": "competitor"}
 ]

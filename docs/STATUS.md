@@ -4,7 +4,7 @@
 
 - Task 1 drafted in `README.md`: problem, why, current-workflow diagram, success criteria, business rules. 19 seed cases in `evals/seed.jsonl`. Data shapes in `docs/DATA.md`.
 - Tasks 2–7: not started. Checklist in `docs/CHALLENGE.md`.
-- Synthetic data, step 1 done: the 16 seed REQs (REQ-1001..1016) in `data/*.json`, with quotes, market listings, companies and one buyer memory. `app/rules.py` computes trace, markup, buy qty, lead-time cover and a rules-only decision; `uv run pytest` checks each seed REQ gives its expected decision (17 pass). uv project on Python 3.13.
+- Synthetic data, step 1 done: the 16 seed REQs (REQ-1001..1016) in `data/*.json`, with quotes, market listings, companies and one buyer memory. `app/rules.py` computes trace, markup, buy qty, lead-time cover and a rules-only decision; `uv run pytest` checks each seed REQ gives its expected decision (18 pass). uv project on Python 3.13.
 
 ## Decisions (Omar, 2026-12-16)
 
@@ -13,6 +13,7 @@
 - **Quotes arrive already logged** by Purchasing. No email reading or quote logging.
 - **The agent gathers data through read-only tools** but can't get quotes itself. Quotes only come from vendors answering an RFQ a person sends, so NEED_MORE_DATA names that action (RFQ vendors X and Y, ask for the trace, pull a demand report).
 - **Business rules:** price floor best cost × 1.20; buy quantity ≤ 3-month units sold (volatile, not seasonal); lead time ≤ 10 days (a vendor with stock ships in 4–5 days) unless our stock covers the wait; condition NE or NS only; full trace chain from the manufacturer to us is a must.
+- **Price test (Omar, 2026-12-17):** best cost × 1.20 ≤ the lowest known competitor price, not our last sell price. We can always raise our price; what stops a sale is a main competitor selling below it. Competitor prices come from their websites or an RFQ to them (`competitor_prices` on each part). No competitor price known: the test passes (buy, raise our price, watch the sell).
 - Python computes every figure; the model explains and judges the gray cases.
 - Each marketplace search counts as a paid call; one custom eval checks for searches that weren't needed.
 - Part numbers are public AN/MS/NAS standard parts, so the web search (Tavily) finds real information. Company (Cascade Aero Supply) and vendors are made up.
@@ -22,8 +23,7 @@
 1. Customer-demand window: 12 months (today) or 3 months like the quantity rule?
 2. Is × 1.20 the real price floor? The repo is public; a made-up nearby value is fine if not.
 3. Fill in the course's "Getting to Concreteness" form.
-4. Price rule says "checked against the market", but marketplace listings carry no prices (like the real ILS search). Today the code checks last sell price only. Drop "checked against the market", or add a market price field?
-5. The rules code flags an alternate-PN quote directly (`pn_match`), so S09 isn't much of a trap if the tool returns that flag. Keep the flag (safer) and let the buy notes explain it, or leave it for the agent to notice?
+4. The rules code flags an alternate-PN quote directly (`pn_match`), so S09 isn't much of a trap if the tool returns that flag. Keep the flag (safer) and let the buy notes explain it, or leave it for the agent to notice?
 
 ## Next
 

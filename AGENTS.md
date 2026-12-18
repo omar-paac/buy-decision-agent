@@ -2,6 +2,8 @@
 
 Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts distributor, recommend Buy, No buy or Need more data, with reasons. AIE Bootcamp Certification Challenge; the write-up is `README.md`.
 
+**Start each session** by reading `docs/STATUS.md` (where we are, decisions, what's next), then `docs/CHALLENGE.md` (what the certification requires).
+
 ## Hard rules
 
 - **Synthetic data only.** Never add real company, customer, vendor, price or sales data. Part numbers are public AN/MS/NAS standard parts.
@@ -16,6 +18,8 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - `docs/CHALLENGE.md`: what the certification requires, as a checklist.
 - `docs/DATA.md`: the synthetic data shapes and the tools that serve them.
 - `evals/seed.jsonl`: Task 1 seed cases with expected decisions.
+- `data/*.json`: the synthetic REQs, parts, quotes, market listings, companies and buyer memory.
+- `app/rules.py`: the buy rules in code. `tests/`: run with `uv run pytest`.
 
 ## Conventions
 

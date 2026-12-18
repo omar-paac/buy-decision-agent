@@ -20,7 +20,7 @@ Buyers at an aircraft-parts distributor must weigh stock, demand and several ven
 
 **What they're trying to get done.** For each REQ under review: buy the best offer, close the REQ with a reason, or go back for what's missing. The rules are known: the buyer has to be able to sell at a markup over the best cost, the quantity has to sell within 3 months, the lead time has to be short unless our stock covers the wait, the condition has to be NE or NS, and every part needs full trace back to the manufacturer.
 
-**How they do it today.** One REQ at a time, across several screens: the logged quotes in the ERP, stock and sales history in ERP reports, customer quotes, a parts marketplace to see who else lists the part, and a spreadsheet for the markup math. Then the part no report shows: what the buyer remembers. That a quote far below the rest was for an alternate part number. That one vendor resells another's stock, so two quotes are really one source. That a surplus dealer sent two bad lots last year.
+**How they do it today.** One REQ at a time, across several screens: the logged quotes in the ERP, stock and sales history in ERP reports, customer quotes, a parts marketplace to see who else lists the part, competitors' websites for what they sell it at, and a spreadsheet for the markup math. Then the part no report shows: what the buyer remembers. That a quote far below the rest was for an alternate part number. That one vendor resells another's stock, so two quotes are really one source. That a surplus dealer sent two bad lots last year.
 
 **Why that isn't good enough.** It's slow: a clear case still takes several lookups, so the review queue grows faster than one buyer clears it. The close cases depend on memory, so two buyers decide the same REQ differently, and a new buyer can't decide them at all. Mistakes cost money in both directions: a buy that can't sell at the markup, or more units than sell in a quarter, ties up cash; a good offer left too long expires.
 
@@ -32,7 +32,7 @@ flowchart TD
     B --> C[Read each logged quote:<br/>price, qty, condition, lead time, trace chain]
     C --> D[ERP reports: stock, units sold,<br/>customer quotes, last sell price]:::slow
     D --> E[Parts marketplace:<br/>who else lists the part]:::slow
-    E --> F[Spreadsheet: best cost x markup<br/>vs. last sell price and market]:::error
+    E --> F[Spreadsheet: best cost x markup<br/>vs. competitor prices from their websites]:::error
     F --> G[Recall vendor history:<br/>alternate PN quotes, resellers, bad lots]:::error
     G --> H{Decide}
     H -->|Buy| I[Buyer places the PO]
@@ -72,7 +72,7 @@ Set before building. Measured on the Task 5 test set.
 
 | Test | Pass when | Fail → reason code |
 |---|---|---|
-| Price | Best unit cost × 1.20 ≤ what we can sell at (last sell price, checked against the market) | `PRICE` |
+| Price | Best unit cost × 1.20 ≤ the lowest known competitor price (from competitors' websites or an RFQ to them). No competitor price known: pass, since we can raise our price and watch the sell | `PRICE` |
 | Quantity | Quantity to buy ≤ 3-month units sold (demand is volatile and not seasonal, so 3 months is the benchmark); buy less when the vendor allows it | `QTY` |
 | Lead time | ≤ 10 days, or longer when our stock covers demand for the whole wait | `LEADTIME` |
 | Condition | NE (new) or NS (new surplus) only | `COND` |
@@ -87,8 +87,8 @@ Set before building. Measured on the Task 5 test set.
 
 | ID | Input | Scenario | Expected |
 |---|---|---|---|
-| S01 | Should we buy REQ-1001? | NAS1149F0332P, REQ qty 200 NE. 3-mo units sold 225, stock 40. Two NE quotes, both with full trace: $0.42 (5 days) and $0.48 (4 days). Last sell price $0.95. | BUY |
-| S02 | Should we buy REQ-1002? | AN4-12A, REQ qty 50 NE. 3-mo units sold 75, stock 0. Best NE quote $6.10 (full trace); last sell price $7.00, market listings around $7.00. | NO_BUY `PRICE` |
+| S01 | Should we buy REQ-1001? | NAS1149F0332P, REQ qty 200 NE. 3-mo units sold 225, stock 40. Two NE quotes, both with full trace: $0.42 (5 days) and $0.48 (4 days). Last sell price $0.95; competitor's website price $0.90. | BUY |
+| S02 | Should we buy REQ-1002? | AN4-12A, REQ qty 50 NE. 3-mo units sold 75, stock 0. Best NE quote $6.10 (full trace); last sell price $7.00; a competitor sells it at $7.00 on its website. | NO_BUY `PRICE` |
 | S03 | Should we buy REQ-1003? | MS24665-302, REQ qty 2000 NE. 3-mo units sold 100. One quote: lot of 2000 only, $0.05, 4 days, full trace. | NO_BUY `QTY` |
 | S04 | Should we buy REQ-1004? | MS29513-214, REQ qty 300 NE. 3-mo units sold 120. Quote: any qty, $0.30, 5 days, full trace. | BUY |
 | S05 | Should we buy REQ-1005? | AN3-6A, REQ qty 100 NE. Stock 0, 3-mo units sold 150. Only quote: vendor has no stock, 45-day lead time, full trace. | NO_BUY `LEADTIME` |
@@ -97,7 +97,7 @@ Set before building. Measured on the Task 5 test set.
 | S08 | Should we buy REQ-1008? | MS20470AD4-6, REQ qty 5000 NE. Only quote: NE, trace "available on request", good price. | NEED_MORE_DATA |
 | S09 | Should we buy REQ-1009? | AN6289-4, REQ qty 40 NE. Three quotes, all with full trace: $3.80, $4.10, and $0.70 whose quoted PN is AN6289-4A (an alternate). | BUY |
 | S10 | Should we buy REQ-1010? | MS28775-010, REQ qty 500 NE. Quotes from Meridian Aero and Atlas OEM. Meridian's trace chain runs Atlas OEM -> Meridian Aero; buy notes say Meridian resells Atlas stock. | BUY |
-| S11 | Should we buy REQ-1011? | NAS1611-011, REQ qty 300 NE. One quote only, markup exactly at the floor. Market search shows 3 NE vendors not yet asked. | NEED_MORE_DATA |
+| S11 | Should we buy REQ-1011? | NAS1611-011, REQ qty 300 NE. One quote only; its cost × 1.20 exactly equals the competitor's price. Market search shows 3 NE vendors not yet asked. | NEED_MORE_DATA |
 | S12 | Should we buy REQ-1012? | MS35206-228, REQ qty 100 NE. No quotes logged yet. Market search lists 4 NE vendors. | NEED_MORE_DATA |
 | S13 | Should we buy REQ-1013? | AN525-10R8, REQ qty 200 NE. Quote A (full trace) fails price; quote B has a broken trace chain (a gap between the manufacturer and the vendor). | NO_BUY `NOOFFER` |
 | S14 | Should we buy REQ-1014? | NAS1352-3-8P, REQ qty 100 NS. Best quote is NS from Harbor Surplus. Memory: buyer said "we no longer buy NS from Harbor Surplus" (two bad lots). | BUY |
