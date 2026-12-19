@@ -23,13 +23,13 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
   - [x] Success criteria: quality bar (eval minimums), constraints (latency, cost, data sensitivity, human in the loop)
   - [x] Seed set: 15+ realistic inputs with expected outputs, incl. edge cases and some to refuse or escalate
   - [ ] Course hint: fill in the "Getting to Concreteness" form (Session 9) — Omar
-- [ ] **2. Design: the agent harness** (planning, before building)
-  - [ ] Solution in one sentence
-  - [ ] Workflow vs. agent, 2–4 sentences: which parts need agent reasoning, which are fixed
-  - [ ] Harness spec, 1–3 sentences each: model(s) and access, framework, instructions, tools (native or MCP), context management, memory (short vs. long term, when written), control flow, human in the loop
-  - [ ] Agent workflow diagram for one request end to end + 1–2 paragraphs: input, decisions, retrieval, tool calls, subagents, memory reads/writes, output, human review
-  - [ ] Infrastructure diagram, one sentence per choice and alternatives considered: embeddings, vector DB, tracing, eval framework, UI, deployment
-  - [ ] Must include a memory component; must run in a browser on phone and laptop
+- [x] **2. Design: the agent harness** (drafted 2026-12-18; check against the build) (planning, before building)
+  - [x] Solution in one sentence
+  - [x] Workflow vs. agent, 2–4 sentences: which parts need agent reasoning, which are fixed
+  - [x] Harness spec, 1–3 sentences each: model(s) and access, framework, instructions, tools (native or MCP), context management, memory (short vs. long term, when written), control flow, human in the loop
+  - [x] Agent workflow diagram for one request end to end + 1–2 paragraphs: input, decisions, retrieval, tool calls, subagents, memory reads/writes, output, human review
+  - [x] Infrastructure diagram, one sentence per choice and alternatives considered: embeddings, vector DB, tracing, eval framework, UI, deployment
+  - [x] Must include a memory component; must run in a browser on phone and laptop (designed; proven in Task 4)
 - [ ] **3. Data: context and data strategy**
   - [ ] Own data indexed for retrieval (RAG) **and** live public data through a search tool (e.g. Tavily) or external API
   - [ ] Data sources: role of each and when the agent uses which

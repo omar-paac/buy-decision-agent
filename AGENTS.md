@@ -19,7 +19,8 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - `docs/DATA.md`: the synthetic data shapes and the tools that serve them.
 - `evals/seed.jsonl`: Task 1 seed cases with expected decisions.
 - `evals/testset.jsonl`: more test cases (REQ-1017..1036), same shape; with the seed set, the Task 5 test set.
-- `data/*.json`: the synthetic REQs, parts, quotes, market listings, companies and buyer memory.
+- `data/*.json`: the synthetic REQs, parts, quotes, market listings, companies, buyer memory and buy notes. `data/sop.md`: the purchasing SOP.
+- `app/corpus.py`: buy notes and SOP as retrieval chunks.
 - `app/rules.py`: the buy rules in code. `tests/`: run with `uv run pytest`.
 
 ## Conventions
