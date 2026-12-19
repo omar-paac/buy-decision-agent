@@ -22,15 +22,14 @@
 
 ## Open for Omar
 
-1. Customer-demand window: 12 months (today) or 3 months like the quantity rule?
-2. Is × 1.20 the real price floor? The repo is public; a made-up nearby value is fine if not.
-3. Fill in the course's "Getting to Concreteness" form.
-4. Review the SOP and buy notes: wording, and whether each lesson is how you'd really buy. Also the `relevant_docs` labels (Claude's judgment, not hand-checked).
-5. The rules code flags an alternate-PN quote directly (`pn_match`), so S09 isn't much of a trap if the tool returns that flag. Keep the flag (safer) and let the buy notes explain it, or leave it for the agent to notice?
+1. Review the SOP and buy notes (Omar, 2026-12-19): wording, and whether each lesson is how you'd really buy. Also the `relevant_docs` labels (Claude's judgment, not hand-checked).
+
+Settled 2026-12-18: demand windows stay as they are: 3 months of units sold caps the buy quantity; 12 months of customer quote lines decides whether there is demand at all (so a slow mover isn't flagged as dead). × 1.20 is not the real floor and stays as is (fictional value, fine for a public repo). The `pn_match` flag stays in the rules code (safer; the buy notes explain it). The "Getting to Concreteness" form: Omar submits it.
 
 ## Next
 
 1. Task 3 (data strategy) in the README.
+1b. Relabel `relevant_docs` to "any on-topic chunk" (today only chunks that change the answer are labelled; missing e.g. S06 BN-035/SOP-2.4, S13 BN-038, T01 BN-001, T07 BN-024/SOP-2.3, T09/T19 BN-015/SOP-2.7/SOP-5.2, price cases SOP-2.1), then give Omar a one-row-per-case review table (~15 min for him).
 2. Build, deploy, trace; then evals and improvement; then hand-off; then the Loom.
 3. Risk to watch: 62 chunks is small. Week 4's corpus (14 chunks) saturated recall at 100% for every retriever; the look-alike notes are there to prevent that here, and recall should be checked early.
 
