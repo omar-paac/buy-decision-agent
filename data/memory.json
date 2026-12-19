@@ -1,3 +1,4 @@
 [
-  {"subject": "vendor", "key": "Harbor Surplus", "override": "Do not buy NS from Harbor Surplus.", "why": "Two bad lots in 2026 (mixed part numbers, missing certs).", "saved_on": "2026-11-12", "saved_by": "buyer"}
+  {"subject": "vendor", "key": "Harbor Surplus", "override": "Do not buy NS from Harbor Surplus.", "why": "Two bad lots in 2026 (mixed part numbers, missing certs).", "saved_on": "2026-11-12", "saved_by": "buyer"},
+  {"subject": "vendor", "key": "Quillon Aviation Parts", "override": "Quillon is approved again; quote them like any distributor.", "why": "Passed our supplier audit on 2026-12-01; the 2025 late-shipment problem is closed.", "saved_on": "2026-12-02", "saved_by": "buyer"}
 ]

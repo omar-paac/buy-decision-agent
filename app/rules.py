@@ -30,7 +30,8 @@ def check_quote(quote, req, part, manufacturers):
     demand_during_wait = demand_3m / 90 * quote["lead_days"]
     trace = trace_status(quote, manufacturers)
     # We can raise our price unless a competitor undercuts it. No competitor price known: buy, raise, watch the sell.
-    competitor_low = min((c["price"] for c in part["competitor_prices"]), default=None)
+    low = min(part["competitor_prices"], key=lambda c: c["price"], default=None)
+    competitor_low = low["price"] if low else None
 
     fails = []
     if competitor_low is not None and min_sell > competitor_low:
@@ -51,6 +52,8 @@ def check_quote(quote, req, part, manufacturers):
         "buy_qty": buy_qty,
         "min_sell_price": min_sell,
         "competitor_low": competitor_low,
+        "competitor_low_as_of": low["as_of"] if low else None,
+        "order_total": round(buy_qty * quote["unit_price"], 2),
         "stock_covers_wait": part["package_stock"] >= demand_during_wait,
         "fails": fails,
     }
