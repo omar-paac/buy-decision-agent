@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buy Decision Agent</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #EEF1F4; --ink: #1D2733; --muted: #5A6878; --line: #C9D1DA; --blue: #2457A6;
+    --buy: #1F7A4D; --nobuy: #B3261E; --more: #8A5300; --other: #5A6878;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/1.5 Barlow, system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+  header, main, form { max-width: 680px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 20px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+  h1 { margin: 0; font-size: 1.25rem; font-weight: 600; }
+  header p { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
+  main { padding-bottom: 120px; }
+  .ask { margin: 20px 0 8px; font-weight: 600; }
+  .ask::before { content: "You: "; color: var(--muted); font-weight: 400; }
+  .answer { margin: 0 0 24px; padding: 16px; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+  .stamp { display: inline-block; padding: 2px 12px; border: 3px solid currentColor; border-radius: 4px;
+           font: 600 1.6rem/1.2 "Barlow Condensed", Barlow, sans-serif; letter-spacing: .02em; }
+  .stamp small { font-size: 1rem; margin-left: 6px; }
+  .BUY { color: var(--buy); } .NO_BUY { color: var(--nobuy); } .NEED_MORE_DATA { color: var(--more); }
+  .REFUSE, .ANSWER { color: var(--other); }
+  .facts { margin: 10px 0 0; color: var(--muted); font-size: .95rem; }
+  .signoff { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--more); background: #FFF6E5; }
+  .next { margin: 10px 0 0; padding: 8px 10px; border-left: 3px solid var(--blue); background: #EAF0FA; }
+  .summary { margin: 12px 0 0; }
+  ul { margin: 8px 0 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .sources { margin: 10px 0 0; font-size: .9rem; color: var(--muted); }
+  .sources a { color: var(--blue); }
+  .steps { margin: 10px 0 0; padding-top: 8px; border-top: 1px solid var(--line); font-size: .85rem; color: var(--muted); }
+  .approval { border-color: var(--blue); }
+  .approval > p:first-child { margin-top: 0; }
+  .approval blockquote { margin: 8px 0; padding-left: 10px; border-left: 3px solid var(--line); }
+  .examples { margin: 24px 0; color: var(--muted); }
+  .examples button { display: block; margin: 8px 0; text-align: left; }
+  button { font: inherit; cursor: pointer; padding: 8px 14px; border-radius: 6px; border: 1px solid var(--blue); background: #fff; color: var(--blue); }
+  button.primary { background: var(--blue); color: #fff; }
+  button:disabled { opacity: .5; cursor: default; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  form { position: fixed; left: 0; right: 0; bottom: 0; display: flex; gap: 8px; padding-top: 12px; padding-bottom: 16px;
+         background: var(--paper); border-top: 1px solid var(--line); }
+  input { flex: 1; min-width: 0; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink); }
+  .wait { color: var(--muted); margin: 8px 0 24px; }
+  .error { color: var(--nobuy); margin: 8px 0 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Buy Decision Agent</h1>
+  <p>Cascade Aero Supply (fictional, synthetic data). Ask about a REQ; the agent recommends, you decide.</p>
+</header>
+<main id="thread">
+  <div class="examples" id="examples">
+    Try one:
+    <button type="button">Should we buy REQ-1018?</button>
+    <button type="button">Should we buy REQ-1036?</button>
+    <button type="button">Should we buy REQ-1027?</button>
+    <button type="button">What is NAS1611-011, and what is it used for?</button>
+  </div>
+</main>
+<form id="ask">
+  <input id="msg" autocomplete="off" placeholder="Should we buy REQ-1018?" aria-label="Your question">
+  <button class="primary" id="send">Ask</button>
+</form>
+<script>
+const thread = document.getElementById("thread");
+const form = document.getElementById("ask");
+const input = document.getElementById("msg");
+const sendBtn = document.getElementById("send");
+const threadId = Date.now().toString(36) + Math.random().toString(36).slice(2);
+const LABELS = { BUY: "Buy", NO_BUY: "No buy", NEED_MORE_DATA: "Need more data", REFUSE: "Can't do that", ANSWER: "Answer" };
+const TOOLS = { get_req_triage: "REQ figures", get_req_quotes: "quotes", get_buyer_memory: "buyer memory",
+                search_buy_notes: "buy notes", find_req_vendors: "marketplace (paid)", web_search: "web",
+                save_buyer_override: "save override" };
+
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+
+function stepsLine(steps) {
+  const counts = {};
+  for (const s of steps) counts[s.tool] = (counts[s.tool] || 0) + 1;
+  const parts = Object.entries(counts).map(([t, n]) => (TOOLS[t] || t) + (n > 1 ? ` ×${n}` : ""));
+  return parts.length ? "Checked: " + parts.join(", ") : "No tools used";
+}
+
+function renderAnswer(data) {
+  const card = el("section", "answer");
+  const a = data.answer;
+  if (!a) {
+    card.append(el("p", "summary", data.text || "No answer came back. Ask again."));
+  } else {
+    const stamp = el("div", "stamp " + a.decision, LABELS[a.decision]);
+    if (a.reason_code) stamp.append(el("small", null, a.reason_code));
+    card.append(stamp);
+    if (a.decision === "BUY" && a.quote_id) card.append(el("p", "facts", `Quote ${a.quote_id}, buy ${a.buy_qty}`));
+    if (a.needs_manager_signoff) card.append(el("p", "signoff", "Needs a purchasing manager's sign-off before the PO."));
+    if (a.next_action) card.append(el("p", "next", "Next: " + a.next_action));
+    card.append(el("p", "summary", a.summary));
+    if (a.reasons.length) {
+      const ul = el("ul");
+      for (const r of a.reasons) ul.append(el("li", null, r));
+      card.append(ul);
+    }
+    if (a.sources.length) {
+      const p = el("p", "sources", "Sources: ");
+      a.sources.forEach((s, i) => {
+        if (i) p.append(", ");
+        if (s.startsWith("http")) { const link = el("a", null, s); link.href = s; link.target = "_blank"; link.rel = "noopener"; p.append(link); }
+        else p.append(s);
+      });
+      card.append(p);
+    }
+  }
+  card.append(el("p", "steps", stepsLine(data.steps || [])));
+  thread.append(card);
+}
+
+function renderApproval(data) {
+  const card = el("section", "answer approval");
+  const args = data.approval.args;
+  card.append(el("p", null, `Save this as a standing instruction for ${args.key}?`));
+  card.append(el("blockquote", null, `${args.override} (${args.why})`));
+  const yes = el("button", "primary", "Save override");
+  const no = el("button", null, "Don't save");
+  yes.type = no.type = "button";
+  const row = el("p");
+  row.style.display = "flex"; row.style.gap = "8px";
+  row.append(yes, no);
+  card.append(row);
+  thread.append(card);
+  const decide = approve => { yes.disabled = no.disabled = true; call("/resume", { thread_id: threadId, approve }); };
+  yes.onclick = () => decide(true);
+  no.onclick = () => decide(false);
+}
+
+async function call(path, body) {
+  const wait = el("p", "wait", "Reviewing… this takes 10–30 seconds.");
+  thread.append(wait);
+  wait.scrollIntoView({ behavior: "smooth", block: "end" });
+  sendBtn.disabled = true;
+  try {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error(`The server answered ${res.status}.`);
+    const data = await res.json();
+    wait.remove();
+    data.approval ? renderApproval(data) : renderAnswer(data);
+  } catch (err) {
+    wait.replaceWith(el("p", "error", `${err.message} Check the connection and ask again.`));
+  }
+  sendBtn.disabled = false;
+  thread.lastElementChild.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function ask(text) {
+  document.getElementById("examples")?.remove();
+  thread.append(el("p", "ask", text));
+  call("/chat", { thread_id: threadId, message: text });
+}
+
+form.addEventListener("submit", e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  ask(text);
+});
+document.querySelectorAll("#examples button").forEach(b => b.onclick = () => ask(b.textContent));
+</script>
+</body>
+</html>

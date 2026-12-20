@@ -1,12 +1,20 @@
 """Cascade Aero Supply's buy rules, computed in code. The model explains; it never does this math."""
 
 import json
+from datetime import date
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 MARKUP = 1.20
 MAX_LEAD_DAYS = 10
 CONDITIONS = {"NE", "NS"}
+STALE_DAYS = 90  # SOP-2.2: a competitor price older than this is stale
+SIGNOFF_OVER = 25000  # SOP-6.1: an order total over this needs a manager's sign-off
+AS_OF = date(2026, 12, 18)  # "today" in the synthetic data, so ages don't drift as the calendar moves
+
+
+def age_days(iso_date):
+    return (AS_OF - date.fromisoformat(iso_date)).days
 
 
 def load(name):
@@ -43,6 +51,7 @@ def check_quote(quote, req, part, manufacturers):
     if quote["condition"] not in CONDITIONS or trace != "full":
         fails.append("COND")
 
+    order_total = round(buy_qty * quote["unit_price"], 2)
     return {
         "quote_id": quote["quote_id"],
         "vendor": quote["vendor"],
@@ -53,7 +62,11 @@ def check_quote(quote, req, part, manufacturers):
         "min_sell_price": min_sell,
         "competitor_low": competitor_low,
         "competitor_low_as_of": low["as_of"] if low else None,
-        "order_total": round(buy_qty * quote["unit_price"], 2),
+        "competitor_low_stale": age_days(low["as_of"]) > STALE_DAYS if low else None,
+        "price_headroom": round(competitor_low - min_sell, 2) if low else None,
+        "order_total": order_total,
+        "needs_signoff": order_total > SIGNOFF_OVER,
+        "demand_during_wait": round(demand_during_wait, 1),
         "stock_covers_wait": part["package_stock"] >= demand_during_wait,
         "fails": fails,
     }

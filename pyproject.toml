@@ -2,7 +2,15 @@
 name = "buy-decision-agent"
 version = "0.1.0"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "fastapi>=0.168.3",
+    "langchain>=1.7.0",
+    "langchain-openai>=1.8.11",
+    "python-dotenv>=1.2.4",
+    "qdrant-client>=1.20.1",
+    "tavily-python>=0.8.5",
+    "uvicorn[standard]>=0.58.0",
+]
 
 [dependency-groups]
 dev = [
