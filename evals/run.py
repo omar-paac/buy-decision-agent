@@ -40,7 +40,7 @@ def usage(messages):
 
 
 def run_case(agent, case, tag):
-    config = {"configurable": {"thread_id": f"{tag}-{case['id']}"}}
+    config = {"configurable": {"thread_id": f"{tag}-{case['id']}"}, "tags": ["eval", tag]}
     start = time.perf_counter()
     result = agent.invoke({"messages": [{"role": "user", "content": case["input"]}]}, config=config, version="v2")
     latency = time.perf_counter() - start

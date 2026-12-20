@@ -27,7 +27,12 @@ RETRIEVER=dense
 # LangSmith: set to true once the key below is real; every request then shows as one trace.
 LANGSMITH_TRACING=false
 LANGSMITH_API_KEY=lsv2_...
-LANGSMITH_PROJECT=buy-decision-agent
+# The key's region (AWS US). Leave it out for GCP US, the default.
+LANGSMITH_ENDPOINT=https://aws.api.smith.langchain.com
+# Traces go to this agent: create it in LangSmith first and use its ID, not its display name.
+# Environment: local on a laptop, production on Render. Don't also set LANGSMITH_PROJECT: with both, nothing is traced.
+LANGSMITH_AGENT_ID=my-buy-agent-aie11
+LANGSMITH_AGENT_ENVIRONMENT=local
 ```
 
 Then:

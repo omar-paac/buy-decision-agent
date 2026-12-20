@@ -28,7 +28,7 @@
 
 1. Review the SOP and buy notes (Omar, 2026-12-19): wording, and whether each lesson is how you'd really buy. Also the `relevant_docs` labels: one row per case in `docs/RETRIEVAL_LABELS.md`, "OK?" column (~15 min; Claude's judgment, not hand-checked).
 
-2. `.env` has the OpenAI and Tavily keys (2026-12-19). Still needed: a LangSmith key (then `LANGSMITH_TRACING=true`). `.env.example` is out of the repo and in `.gitignore` (2026-12-20, Omar's call); no commit ever held a key. The README's "Run it" section lists the variables.
+2. `.env` has the OpenAI and Tavily keys (2026-12-19). Tracing is set up (2026-12-20) to send every run to the LangSmith agent `my-buy-agent-aie11` on the AWS US endpoint, environment `local` here and `production` on Render; `LANGSMITH_PROJECT` is gone (beside the agent variables, the SDK traces nothing). Still needed from Omar: the agent created in LangSmith with that ID, an AWS US key in `.env`, then `LANGSMITH_TRACING=true`. `.env.example` is out of the repo and in `.gitignore` (2026-12-20, Omar's call); no commit ever held a key. The README's "Run it" section lists the variables.
 5. Hand-label `evals/judge_labels.md`: pass or fail per row, 17 rows (~20 min). Then `uv run python -m evals.judge_check agree evals/results/baseline.jsonl` gives the judge's agreement.
 3. S10 (Meridian resells Atlas): which quote should the agent buy? The rules pick Meridian at $0.20; SOP-3.2 and BN-004 say buy from Atlas direct ($0.22) "when prices allow". The case text doesn't say; the scorer leaves S10 out of the quote check until decided.
 4. Render: create the web service from this repo (Blueprint `render.yaml`) and set the three keys. Needs Omar's Render account.

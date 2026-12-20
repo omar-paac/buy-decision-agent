@@ -17,5 +17,9 @@ services:
         value: dense
       - key: LANGSMITH_TRACING
         value: "true"
-      - key: LANGSMITH_PROJECT
-        value: buy-decision-agent
+      - key: LANGSMITH_ENDPOINT
+        value: https://aws.api.smith.langchain.com
+      - key: LANGSMITH_AGENT_ID
+        value: my-buy-agent-aie11
+      - key: LANGSMITH_AGENT_ENVIRONMENT
+        value: production
