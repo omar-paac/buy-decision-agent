@@ -4,3 +4,6 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .ruff_cache/
+
+# eval run logs (the results files hold everything)
+evals/results/*.log

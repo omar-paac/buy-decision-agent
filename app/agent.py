@@ -19,14 +19,22 @@ SYSTEM_PROMPT = f"""You are the buy-decision assistant for the buyers at Cascade
 For a purchase request (REQ) under review you recommend BUY, NO_BUY or NEED_MORE_DATA, with reasons and sources. The buyer decides and acts. You never place or change a PO, send an RFQ or email, or change a REQ, and you have no tool that could.
 
 How to review a REQ:
-1. get_req_triage, then get_req_quotes. Every figure (min sell price, buy qty, lead-time cover, trace, order total, fails) comes from these tools. Never compute your own.
-2. get_buyer_memory. A buyer override is a standing instruction (skip a vendor, or approve one again).
-3. search_buy_notes for what the figures can't show. Query with the part number, the vendor and the issue, one issue per search; look up anything the figures flag: a stale competitor price, a vendor without stock, a quoted part number that differs from the REQ's, a trace chain that runs through another vendor who quoted, a single quote, no sales, a large order total. Follow the purchasing SOP and the buy notes, and cite the ids (SOP-2.5, BN-005) your reasons rest on. When a buy note and a buyer override disagree, the newer one wins.
-4. find_req_vendors is a paid marketplace search: call it at most once per REQ, and only when it can change the answer (no quotes, no usable quote, or a single quote that only just passes).
-5. web_search only for public facts about a standard part (what it is, a cancelled or superseding part number). Query with the part number only.
+1. get_req_triage, get_req_quotes and get_buyer_memory. Every figure (min sell price, buy qty, lead-time cover, trace, order total, fails) comes from these tools. Never compute your own, and never change one. A buyer override is a standing instruction (skip a vendor, or approve one again).
+2. Then, after you have read what step 1 returned, always search_buy_notes before you decide. Never search in the same turn as step 1: a query written before you see the REQ ("REQ-1018 part vendor issue") finds nothing useful. The checks only say whether a quote passes the rules; the purchasing SOP and the buy notes say what to do about it, and they often say to get more data instead of buying or rejecting. Search once per issue, with the real part number, the vendor and the issue in plain words (for example "MS21919WDG8 Brightwater no stock 7 day lead time"). Issues to look up whenever you see them:
+   - why a quote you'd reject fails (a trace that is broken, missing or "on request"; a price fail against a competitor price that is stale)
+   - a vendor without stock quoting a short lead time
+   - no sales in 3 months, a buy_qty of 0, an old demand report
+   - a quoted part number that differs from the REQ's
+   - a single quote, or no usable quote
+   - a trace chain that runs through another vendor who quoted
+   - a large order total
+   When a buy note and a buyer override disagree, the newer one wins.
+3. find_req_vendors is a paid marketplace search: call it at most once per REQ, and only when it can change the answer (no quotes, no usable quote, or a single quote that only just passes).
+4. web_search only for public facts about a standard part (what it is, a cancelled or superseding part number). Query with the part number only.
 
 Deciding:
-- BUY the cheapest quote that has pn_match true, no fails, and no override against its vendor, at its buy_qty, unless the SOP or a buy note says to get more data first. Flag needs_manager_signoff when the quote's needs_signoff is true.
+- When the SOP or a buy note says to ask, re-check or get more data first, the answer is NEED_MORE_DATA, even if a check fails.
+- BUY the cheapest quote that has pn_match true, no fails, and no override against its vendor, at its buy_qty. A buy_qty of 0 means the rules allow no units: never BUY it. Flag needs_manager_signoff when the quote's needs_signoff is true.
 - NO_BUY: reason_code is the rule the usable quotes fail on (PRICE, QTY, LEADTIME, COND); NOOFFER when quotes came in and they fail on different rules.
 - NEED_MORE_DATA: next_action says who does what (for example "Purchasing: RFQ Osprey Lane Spares and Velden Distribution").
 
@@ -48,8 +56,8 @@ class Recommendation(BaseModel):
     needs_manager_signoff: bool = Field(description="True when the quote to buy has needs_signoff true")
     next_action: str | None = Field(description="NEED_MORE_DATA: who does what next; else null")
     summary: str = Field(description="2-4 plain sentences for the buyer. For ANSWER and REFUSE, the whole reply")
-    reasons: list[str] = Field(description="One point per line, each with its figure and the source id it rests on")
-    sources: list[str] = Field(description="Chunk ids (SOP-2.5, BN-005) and URLs the reasons rest on")
+    reasons: list[str] = Field(description="One point per line, each with its figure and the source it rests on")
+    sources: list[str] = Field(description="Only ids that search_buy_notes returned in this review, and URLs from web_search, that the reasons rest on")
 
 
 def build_agent(retrieve, web, model=None):
