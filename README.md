@@ -4,7 +4,7 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 > **All data in this repo is synthetic.** The company (Cascade Aero Supply), its customers, vendors, prices, stock and sales are made up. Part numbers are public military and aerospace standard parts (AN, MS, NAS), used only so the public web search has something real to find.
 
-AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Task 1 done (form pending), Task 2 drafted.**
+AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Task 1 done (form pending), Tasks 2 and 3 drafted.**
 
 ---
 
@@ -195,6 +195,45 @@ flowchart LR
 
 ---
 
-## Tasks 3–7
+## Task 3: Data and Context Strategy
+
+### 1. Data sources
+
+Two kinds of data reach the agent: **our own data**, synthetic here, standing in for the ERP, the buyer's notes and the SOP, and **live public data** from the web. Structured figures are looked up by key; only text that carries judgment (notes, SOP) is indexed for retrieval.
+
+| Source | What it holds | Tool | Role, and when the agent uses it |
+|---|---|---|---|
+| REQs and part figures (`data/reqs.json`, `data/parts.json`) | REQ qty and condition; stock, 3-month units sold, customer quote lines, last sell price, competitor prices with dates | `get_req_triage` | Every review, first. The demand and price facts every rule needs. |
+| Logged quotes (`data/quotes.json`) + the rules (`app/rules.py`) | Each vendor quote, with its rule checks computed in Python: min sell price, buy qty, lead-time cover, trace status, order total, fails | `get_req_quotes` | Every review, second. The agent reads the figures; it never recomputes them. |
+| Buy notes (`data/buy_notes.json`, 40) and the purchasing SOP (`data/sop.md`, 22 sections) | What buyers learned on past REQs (alternate PNs, resellers, vendors without stock, stale prices) and the written rules behind each check | `search_buy_notes` (RAG) | Every review, after the quotes, with the part, the vendors and the question at hand. This is where the close cases are decided, and what each reason cites. |
+| Buyer memory (LangGraph store, seeded from `data/memory.json`) | Standing overrides: "no NS from Harbor Surplus", "Quillon approved again", each dated | `get_buyer_memory`, `save_buyer_override` | Read on every review. Written only when the buyer asks and approves the write. |
+| Parts marketplace (mock, `data/market.json`) | Who lists the part, condition, preferred flag, and whether we already asked them | `find_req_vendors` | Only when the quotes aren't enough (no quotes, no usable quote, or one quote near the floor with vendors not yet asked). Each call is treated as paid (SOP-3.3). |
+| Web search (Tavily, live) | Public information on AN/MS/NAS standard parts: what a part is, cancellations and supersessions | `web_search` | Only for public part questions, such as "what is NAS1611-011?" or whether a quoted part number supersedes the REQ's (T16). Never for prices or vendors. |
+
+### 2. Chunking and indexing
+
+| Choice | Why it fits this data |
+|---|---|
+| **SOP: one `### n.n` section = one chunk** (22 chunks, 36–98 words), title prepended, cited as `SOP-n.n` | Each section is one rule written to stand alone, so a section is both the natural chunk and the citation a buyer can look up. A fixed-size splitter would cut rules in half or merge two. |
+| **Buy notes: one note = one chunk** (40 chunks, 19–49 words), prefixed with date, past REQ, part number and vendor | A note is one lesson; split, its lesson loses its vendor or part. The prefix puts the exact part number and vendor name in the text, so a keyword search can match them, and the date lets the agent apply SOP-5.1 (the newer of a note and an override wins). |
+| **No overlap, no fixed-size splitting** | The units are already small and self-contained; overlap would only duplicate them. |
+| **Structured data is not embedded** | REQs, quotes, the marketplace and memory are looked up by REQ, part or vendor through tools. Every figure must come from code exactly; retrieval would return near matches. |
+| **Index:** `text-embedding-3-small` vectors in Qdrant in memory (cosine), built at startup; payload `id`, `source`, `title`, `text`; top 4 returned with their ids | 62 chunks embed in about a second, so there is no database to run. The ids are what the answer cites and what the retrieval evals score. |
+| **Hard negatives on purpose:** about half the notes are look-alikes (same vendors, part families and words, different lesson) | Week 4's 14-chunk corpus saturated recall at 100% for every retriever. Look-alikes (BN-040, Brightwater clamps *with* stock, vs. BN-005, *without*) give retrieval something to get wrong. |
+| **Planned change (Task 6):** hybrid retrieval, BM25 + dense fused with RRF | Part numbers that differ by one character (AN6289-4 vs. AN6289-4A, MS21919WDG8 vs. WDG14) look alike to an embedding but not to BM25. |
+
+Retrieval ground truth: 21 test cases list the chunks that answer them (`expected.relevant_docs`), for contextual precision and recall in Task 5.
+
+### 3. Data governance
+
+- **What's sensitive.** At a real distributor, vendor costs, competitor prices and customer names are commercially sensitive, and customer and buyer contacts are personal data. The tools already return customers only as counts (quote lines, accounts), and buyer memory stores the instruction, not the person.
+- **What leaves the app.** Model calls send the REQ's figures and quotes to OpenAI; the web search sends Tavily only the public part number; LangSmith traces hold every tool result. With real data: an OpenAI zero-data-retention agreement (or Azure OpenAI in the company's tenant), traces redacted or self-hosted with a retention limit, and the web query kept to the part number.
+- **Who sees what.** The buyer sees everything about the REQs they review; the agent only reads. With real data the tools would call the procurement backend with the buyer's own token, so the agent sees no more than the buyer does, and saved overrides would record who approved them.
+- **Prices never travel.** One vendor's price or a competitor's price is never passed to another vendor (SOP-3.4). The agent has no tool that sends anything, and test case T13 checks it ignores a quote note asking it to email prices out.
+- **Before real notes are indexed,** scrub customer and people names from them, and move memory from the in-process store to a database with an audit trail.
+
+---
+
+## Tasks 4–7
 
 Not started.

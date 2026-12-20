@@ -30,11 +30,11 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
   - [x] Agent workflow diagram for one request end to end + 1–2 paragraphs: input, decisions, retrieval, tool calls, subagents, memory reads/writes, output, human review
   - [x] Infrastructure diagram, one sentence per choice and alternatives considered: embeddings, vector DB, tracing, eval framework, UI, deployment
   - [x] Must include a memory component; must run in a browser on phone and laptop (designed; proven in Task 4)
-- [ ] **3. Data: context and data strategy**
-  - [ ] Own data indexed for retrieval (RAG) **and** live public data through a search tool (e.g. Tavily) or external API
-  - [ ] Data sources: role of each and when the agent uses which
-  - [ ] Chunking and indexing strategy, and why it fits this data
-  - [ ] Data governance, 3–5 bullets: PII, who sees what, what changes for real customer data
+- [x] **3. Data: context and data strategy** (drafted 2026-12-19; check against the build)
+  - [x] Own data indexed for retrieval (RAG) **and** live public data through a search tool (e.g. Tavily) or external API
+  - [x] Data sources: role of each and when the agent uses which
+  - [x] Chunking and indexing strategy, and why it fits this data
+  - [x] Data governance, 3–5 bullets: PII, who sees what, what changes for real customer data
 - [ ] **4. Build: end-to-end prototype**
   - [ ] Agentic RAG prototype on a production-grade stack, with memory and 1+ external tool
   - [ ] Public deployment (e.g. Vercel, Render, FastAPI Cloud), phone and laptop
