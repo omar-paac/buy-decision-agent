@@ -21,8 +21,11 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - `evals/seed.jsonl`: Task 1 seed cases with expected decisions.
 - `evals/testset.jsonl`: more test cases (REQ-1017..1036), same shape; with the seed set, the Task 5 test set.
 - `data/*.json`: the synthetic REQs, parts, quotes, market listings, companies, buyer memory and buy notes. `data/sop.md`: the purchasing SOP.
-- `app/corpus.py`: buy notes and SOP as retrieval chunks.
-- `app/rules.py`: the buy rules in code. `tests/`: run with `uv run pytest`.
+- `app/corpus.py`: buy notes and SOP as retrieval chunks. `app/retriever.py`: the Qdrant index.
+- `app/rules.py`: the buy rules in code. `app/tools.py`: the agent's seven tools. `app/agent.py`: prompt, answer schema, memory, approval step.
+- `app/main.py`, `app/static/index.html`: the FastAPI app and chat page. `render.yaml`: the Render deploy.
+- `evals/run.py`, `evals/score.py`, `evals/judge.py`: run the agent on the test set, exact scores, judged scores (DeepEval).
+- `tests/`: run with `uv run pytest` (no API calls).
 
 ## Conventions
 

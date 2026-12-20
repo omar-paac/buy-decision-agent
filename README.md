@@ -4,7 +4,40 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 > **All data in this repo is synthetic.** The company (Cascade Aero Supply), its customers, vendors, prices, stock and sales are made up. Part numbers are public military and aerospace standard parts (AN, MS, NAS), used only so the public web search has something real to find.
 
-AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Task 1 done (form pending), Tasks 2 and 3 drafted.**
+AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Task 1 done (form pending), Tasks 2 and 3 drafted, Task 4 built (not yet deployed).**
+
+## Run it
+
+You need [uv](https://docs.astral.sh/uv/), an OpenAI API key and a Tavily API key; a LangSmith key turns on tracing (optional).
+
+```powershell
+git clone https://github.com/omar-paac/buy-decision-agent
+cd buy-decision-agent
+copy .env.example .env    # then put your keys in .env
+uv sync
+uv run pytest             # no API calls; checks the data, rules, tools and eval scorer
+uv run uvicorn app.main:app --reload
+```
+
+Open http://localhost:8000 and ask "Should we buy REQ-1018?". The first start embeds the 62 corpus chunks (about a second).
+
+Run the evals (they call OpenAI and Tavily):
+
+```powershell
+uv run python -m evals.run --out evals/results/baseline.jsonl
+uv run python -m evals.score evals/results/baseline.jsonl
+uv run python -m evals.judge evals/results/baseline.jsonl
+```
+
+| Where | What |
+|---|---|
+| `app/rules.py` | The buy rules in Python: every figure the agent quotes |
+| `app/tools.py` | The seven tools (read-only, plus the approved override save) |
+| `app/retriever.py`, `app/corpus.py` | The SOP and buy notes as chunks, indexed in Qdrant |
+| `app/agent.py` | System prompt, answer schema, memory, approval step |
+| `app/main.py`, `app/static/index.html` | FastAPI and the chat page |
+| `evals/` | Test cases, the runner, exact scores (`score.py`) and judged scores (`judge.py`) |
+| `data/` | All synthetic data |
 
 ---
 

@@ -82,23 +82,24 @@ def make_tools(retrieve, web=None):
         or a single quote that only just passes)."""
         return req_vendors(req)
 
+    # Tools return dicts, never bare lists: LangChain sends a dict to the model as JSON, which the evals parse back.
     @tool
-    def search_buy_notes(query: str) -> list[dict]:
+    def search_buy_notes(query: str) -> dict:
         """Search the buy notes (lessons from past REQs) and the purchasing SOP. Returns the top 4 chunks with their ids
         (BN-005, SOP-2.5) to cite. Put the part number, vendor and issue in the query."""
-        return [{k: h[k] for k in ("id", "title", "text")} for h in retrieve(query, 4)]
+        return {"chunks": [{k: h[k] for k in ("id", "title", "text")} for h in retrieve(query, 4)]}
 
     @tool
-    def web_search(query: str) -> list[dict]:
+    def web_search(query: str) -> dict:
         """Public web search for standard-part facts: what an AN/MS/NAS part is, or whether a part number was
         cancelled or superseded. Query with the part number only: never prices, vendors or customers."""
         results = web(query)["results"][:3]
-        return [{"title": r["title"], "url": r["url"], "content": r["content"][:600]} for r in results]
+        return {"results": [{"title": r["title"], "url": r["url"], "content": r["content"][:600]} for r in results]}
 
     @tool
-    def get_buyer_memory(runtime: ToolRuntime) -> list[dict]:
+    def get_buyer_memory(runtime: ToolRuntime) -> dict:
         """The buyer's saved overrides (standing instructions about vendors or parts), each with the date saved."""
-        return [item.value for item in runtime.store.search(MEMORY, limit=100)]
+        return {"overrides": [item.value for item in runtime.store.search(MEMORY, limit=100)]}
 
     @tool
     def save_buyer_override(subject: str, key: str, override: str, why: str, runtime: ToolRuntime) -> str:

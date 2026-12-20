@@ -1,5 +1,7 @@
 """The tools return the figures the agent needs, computed in code. No API key needed: retrieval uses a fake embedder."""
 
+import json
+
 from langchain_core.embeddings import DeterministicFakeEmbedding
 from langgraph.store.memory import InMemoryStore
 
@@ -49,6 +51,14 @@ def test_dense_index_finds_an_exact_chunk():
     bn005 = next(c for c in corpus if c["id"] == "BN-005")
     hits = retrieve(bn005["text"], 4)
     assert len(hits) == 4 and hits[0]["id"] == "BN-005"
+
+
+def test_tool_message_is_json():
+    """The evals read retrieved chunk ids back from the tool messages."""
+    chunk = {"id": "BN-005", "source": "buy_note", "title": "t", "text": "x", "score": 1.0}
+    search = make_tools(lambda q, k: [chunk], None)[3]
+    msg = search.invoke({"type": "tool_call", "name": "search_buy_notes", "args": {"query": "q"}, "id": "c1"})
+    assert json.loads(msg.content) == {"chunks": [{"id": "BN-005", "title": "t", "text": "x"}]}
 
 
 def test_tool_set_and_memory_seed():

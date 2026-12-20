@@ -16,6 +16,12 @@ dependencies = [
 dev = [
     "pytest>=9.2.0",
 ]
+eval = [
+    "deepeval>=4.3.7",
+]
+
+[tool.uv]
+default-groups = ["dev", "eval"]  # local: tests and evals; Render installs neither (--no-default-groups)
 
 [tool.pytest.ini_options]
 pythonpath = ["."]
