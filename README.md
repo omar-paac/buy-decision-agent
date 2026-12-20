@@ -222,7 +222,7 @@ Two kinds of data reach the agent: **our own data**, synthetic here, standing in
 | **Hard negatives on purpose:** about half the notes are look-alikes (same vendors, part families and words, different lesson) | Week 4's 14-chunk corpus saturated recall at 100% for every retriever. Look-alikes (BN-040, Brightwater clamps *with* stock, vs. BN-005, *without*) give retrieval something to get wrong. |
 | **Planned change (Task 6):** hybrid retrieval, BM25 + dense fused with RRF | Part numbers that differ by one character (AN6289-4 vs. AN6289-4A, MS21919WDG8 vs. WDG14) look alike to an embedding but not to BM25. |
 
-Retrieval ground truth: 21 test cases list the chunks that answer them (`expected.relevant_docs`), for contextual precision and recall in Task 5.
+Retrieval ground truth: 38 test cases list every on-topic chunk (`expected.relevant_docs`, 122 labels): the SOP sections that decide the case and the buy notes that teach the same lesson, but not look-alikes. The rule and the per-case table are in [`docs/RETRIEVAL_LABELS.md`](docs/RETRIEVAL_LABELS.md).
 
 ### 3. Data governance
 
