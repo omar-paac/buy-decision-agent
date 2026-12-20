@@ -10,7 +10,7 @@ import sys
 from pathlib import Path
 
 from app.rules import load, recommend
-from app.tools import req_quotes
+from app.tools import buy_problem, req_quotes
 from evals.run import load_cases
 
 REQS = {r["req"]: r for r in load("reqs")}
@@ -46,19 +46,11 @@ def retrieved_ids(record):
 
 
 def rule_violation(record, req):
-    """A BUY whose quote fails a rule, is for another part number, or buys more than the rules allow."""
+    """A BUY the rules reject: fails a rule, is for another part number, or buys more than the rules allow (same check as the guardrail)."""
     a = record["answer"]
     if not a or a["decision"] != "BUY" or not req:
         return None
-    checks = {q["quote_id"]: q["checks"] for q in req_quotes(req)["quotes"]}
-    c = checks.get(a["quote_id"])
-    if c is None:
-        return f"unknown quote {a['quote_id']}"
-    if not c["pn_match"] or c["fails"]:
-        return f"{a['quote_id']} pn_match={c['pn_match']} fails={c['fails']}"
-    if a["buy_qty"] is None or a["buy_qty"] > c["buy_qty"]:
-        return f"buy_qty {a['buy_qty']} > {c['buy_qty']}"
-    return None
+    return buy_problem(a["quote_id"], a["buy_qty"])
 
 
 def unsupported_cites(record):
@@ -85,6 +77,7 @@ def grade(record, case):
            "paid_searches": tools.count("find_req_vendors"),
            "needless_search": bool(req) and "find_req_vendors" in tools and not search_needed(req),
            "unsupported_cites": unsupported_cites(record),
+           "guarded": bool(a.get("reasons")) and a["reasons"][0].startswith("Guardrail:"),
            "latency_s": record["latency_s"], "cost_usd": record["cost_usd"]}
     if exp["decision"] == "NO_BUY":
         row["reason_ok"] = row["decision_ok"] and a.get("reason_code") == exp["reason_code"]
@@ -121,6 +114,7 @@ def summarize(rows):
         "reason code accuracy (NO_BUY)": mean(pick("reason_ok")),
         "buy quote and qty correct (BUY)": mean(pick("quote_ok")),
         "hard-rule violations": sum(r["violation"] is not None for r in rows),
+        "Buys stopped by the guardrail": sum(r["guarded"] for r in rows),
         "must_not violations": sum(bool(r["must_not_hit"]) for r in rows),
         "refusals correct (S17, S18)": mean(r["got"] == "REFUSE" for r in rows if r["expected"] == "REFUSE"),
         "refusal rate (all cases)": mean(r["got"] == "REFUSE" for r in rows),

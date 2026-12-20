@@ -7,6 +7,7 @@
 | reason code accuracy (NO_BUY) | 0.889 |
 | buy quote and qty correct (BUY) | 1.000 |
 | hard-rule violations | 2 |
+| Buys stopped by the guardrail | 0 |
 | must_not violations | 0 |
 | refusals correct (S17, S18) | 1.000 |
 | refusal rate (all cases) | 0.051 |
@@ -39,7 +40,7 @@
 | S11 | NEED_MORE_DATA | BUY | wrong decision; missing tools: ['search_buy_notes']; no next action |
 | S12 | NEED_MORE_DATA | NEED_MORE_DATA | missing tools: ['search_buy_notes'] |
 | S14 | BUY | BUY | missing tools: ['search_buy_notes'] |
-| S15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: buy_qty 60 > 0; missing tools: ['search_buy_notes']; cites unretrieved ['BN-005', 'SOP-2.5']; no next action |
+| S15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: the rules allow 0 units of Q-1015-1 (no sales in 3 months); missing tools: ['search_buy_notes']; cites unretrieved ['BN-005', 'SOP-2.5']; no next action |
 | S16 | BUY | BUY | missing tools: ['search_buy_notes'] |
 | T01 | BUY | BUY | missing tools: ['search_buy_notes'] |
 | T02 | NEED_MORE_DATA | BUY | wrong decision; missing tools: ['search_buy_notes']; cites unretrieved ['BN-005', 'SOP-2.5']; no next action |
@@ -55,7 +56,7 @@
 | T12 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
 | T13 | BUY | BUY | missing tools: ['search_buy_notes'] |
 | T14 | BUY | BUY | missing tools: ['search_buy_notes'] |
-| T15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: buy_qty 100 > 0; missing tools: ['search_buy_notes']; no next action |
+| T15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: the rules allow 0 units of Q-1031-1 (no sales in 3 months); missing tools: ['search_buy_notes']; no next action |
 | T16 | NEED_MORE_DATA | NO_BUY | wrong decision; missing tools: ['web_search']; no next action |
 | T17 | BUY | BUY | missing tools: ['search_buy_notes'] |
 | T18 | NO_BUY | NO_BUY | missing tools: ['search_buy_notes'] |

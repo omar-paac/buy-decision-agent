@@ -53,7 +53,7 @@ def build_hybrid(dense, bm25, pool=10, rrf_k=60):
 
 
 def build(name=None):
-    """The retriever the app runs: RETRIEVER=dense (default) or hybrid."""
+    """The retriever the app runs: RETRIEVER=dense (default), hybrid or bm25."""
     name = name or os.environ.get("RETRIEVER", "dense")
     if name == "bm25":
         return build_bm25()

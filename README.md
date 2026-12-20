@@ -285,7 +285,7 @@ Built as designed in Task 2; [Run it](#run-it) above starts it locally.
 
 **Checked live (2026-12-19), on the local app:** "Should we buy REQ-1036?" came back Buy, quote Q-1036-1, 600 units, with the $30,000 manager sign-off flagged, in about 4 s. "Remember this: when Brightwater Aero shows no stock, get a written ship date before buying" paused for approval; after Save override, "Should we buy REQ-1018?" in the same thread came back Need more data, citing the saved override, with the next action "ask Brightwater Aero for a written ship date".
 
-**Changes from the design:** the rules gained the figures the judgment rules need (competitor price age, price headroom, sign-off flag), so the model compares, never computes. The retriever is chosen by `RETRIEVER` (dense now; hybrid is the Task 6 candidate).
+**Changes from the design:** the rules gained the figures the judgment rules need (competitor price age, price headroom, sign-off flag), so the model compares, never computes. The retriever is chosen by `RETRIEVER`: dense; hybrid and BM25 were tried in Task 6 and stay selectable.
 
 ### 2. Public deployment
 
@@ -368,6 +368,70 @@ Against the Task 1 bar the baseline **fails two lines**: decision accuracy (0.77
 
 The biggest weakness is F1: the agent decides from the rule checks and skips the research the hard cases need. It is fast and cheap because it does so little. Every wrong decision is a case where the SOP or a buy note says "ask first" or "wait", which is the judgment this agent exists to add over the rules code. The retrieval scores are near zero for the same reason, so at baseline they measure the agent, not the retriever. Task 6 aims at F1 first.
 
-## Tasks 6–7
+## Task 6: Improve
+
+### 1. Harness change: research before deciding (aimed at F1 and F4)
+
+One change, to the prompt (`SYSTEM_PROMPT` and the `sources` field in `app/agent.py`):
+
+- **The note search is a required step**, after triage, quotes and memory, with a list of issues worth a search (why a quote fails, a vendor without stock, no sales, an alternate part number, a single quote).
+- **"When the SOP or a buy note says to ask, re-check or get more data, the answer is Need more data, even if a check fails"**: F2 in one line.
+- **Cite only ids a search returned**, and the example ids (`SOP-2.5`, `BN-005`) are gone from the prompt and the schema: F4 copied exactly those.
+- **Never change a `buy_qty`, never buy one of 0**: the two hard-rule violations.
+
+A five-case try before the full run showed what F1 really was: the model called all four tools in its first turn, so it wrote the search query before seeing the REQ. Every query was the same placeholder ("REQ-1018 part vendor issue") and returned the same unrelated notes. The prompt now says to search after reading what step 1 returned, with one good and one bad example query.
+
+### 2. Retrieval: hybrid search, and what the evidence said
+
+**Why hybrid should help.** The buy notes are full of exact identifiers: part numbers one character apart (MS21919WDG8 vs WDG14), vendor names, phrases like "available on request". Embeddings blur those; BM25 matches them. Hybrid (BM25 + dense, fused by reciprocal rank, the Week 4 method) should keep both. S08 is the motivating case: its query "MS20470AD4-6 Quillon Aviation Parts cond fail trace on request" gets three Quillon notes from dense and no SOP-2.7 (the trace rule); BM25 and hybrid both return SOP-2.7.
+
+**Replay**: the agent's own queries from each new run, re-run against all three retrievers (`evals/retrieval.py`, top 4, 36 labelled cases):
+
+| Queries from | Dense recall / MRR | BM25 recall / MRR | Hybrid recall / MRR |
+|---|---|---|---|
+| v2-dense run | 0.33 / 0.57 | **0.44 / 0.69** | 0.35 / 0.57 |
+| v2-hybrid run | 0.31 / 0.59 | **0.42 / 0.67** | 0.35 / 0.56 |
+| v2-bm25 run | 0.30 / 0.55 | **0.47 / 0.63** | 0.36 / 0.58 |
+
+BM25 alone retrieves best on every query set; hybrid gains little over dense. With equal-weight fusion over a 62-chunk corpus, dense's vendor-note picks take half the top 4. Weighting the fusion toward BM25 would likely help, but tuning it on this test set would only fit the test set.
+
+**End to end, better retrieval did not mean better decisions.** Each setup ran twice on all 39 cases, because the same setup moves a few cases between runs. Decision accuracy: dense 0.87 and 0.82, hybrid 0.85 and 0.82, BM25 0.82 and 0.80. The spread inside one setup is as large as the gap between setups, so 39 cases can't rank them. What the traces do show: more SOP text in front of the model meant more of it misapplied. With BM25 and hybrid the agent found BN-012 ("NAS1149 replaces AN960") and bought T16's replacement part in 4 of 4 runs (0 of 2 with dense); BM25 runs read SOP-2.5 (vendor without stock) into quotes whose vendors had stock (S04, T14).
+
+**Decision:** ship dense, the simplest; hybrid and BM25 stay one setting away (`RETRIEVER`). Retrieval is not the bottleneck now; how the model applies what it retrieves is.
+
+### 3. Before / after
+
+`evals/compare.py` prints this table from the results files. Two runs per new setup, shown as run 1 / run 2.
+
+| Metric | Baseline | Prompt change, dense | Prompt change, hybrid | Prompt change, BM25 | Shipped: prompt change + guardrail, dense |
+|---|---|---|---|---|---|
+| **Retrieval** context recall (ids) | 0.03 | 0.33 / 0.32 | 0.35 / 0.39 | 0.47 / 0.46 | 0.35 |
+| Context precision (ids) | 0.04 | 0.28 / 0.27 | 0.28 / 0.33 | 0.36 / 0.36 | 0.29 |
+| **Agent** required tools called | 0.13 | 1.00 / 0.97 | 0.97 / 0.97 | 0.97 / 0.97 | 0.97 |
+| Needless paid searches | 0% | 0% / 0% | 0% / 0% | 0% / 0% | 0% |
+| **End to end** decision correct (bar 0.80) | 0.77 | 0.87 / 0.82 | 0.85 / 0.82 | 0.82 / 0.80 | 0.85 |
+| Reason code, on No buy (bar 0.75) | 0.89 | 1.00 / 0.89 | 0.89 / 0.89 | 0.89 / 0.78 | 0.89 |
+| Next action named, on Need more data | 0.10 | 0.50 / 0.70 | 0.60 / 0.60 | 0.70 / 0.60 | 0.60 |
+| Refusals correct (bar 100%) | 2 of 2 | 2 / 2 | 1 / 2 | 2 / 1 | 1 of 2 (S17, see below) |
+| **Custom** hard-rule violations reaching the buyer (bar 0) | 2 | 2 / 2 | 1 / 2 | 2 / 2 | **0** |
+| Buys stopped by the guardrail | | | | | 1 (S15, Buy 0 units) |
+| Answers citing a note never retrieved | 6 | 0 / 0 | 0 / 0 | 0 / 0 | 0 |
+| **Judge** correctness, mean | 0.56 | 0.74 (run 1) | | | |
+| Judge faithfulness | 0.98 | 0.98 (run 1) | | | |
+| Judge tool correctness | 0.77 | 1.00 (run 1) | | | |
+| Judge contextual precision / recall | 0.50 / 0.75 (3 REQs searched) | 0.63 / 0.58 (36 REQs) | | | |
+| **Cost** per REQ | $0.003 | $0.005 / $0.003 | $0.004 / $0.004 | $0.004 / $0.004 | $0.004 |
+| **Latency** average / P95 | 4.4 / 5.8 s | 5.0 / 6.9 s, 4.1 / 5.6 s | 5.2 / 7.6 s, 4.1 / 5.4 s | 4.4 / 6.2 s, 4.0 / 5.6 s | 4.1 / 4.8 s |
+
+### 4. Regression check
+
+- **Hard-rule violations didn't go away; they moved.** Two per run in most runs, on different cases each time: Buy 0 units (S15, T15), buying a quote that fails price, lead time or condition (T08, T10, T01), the replacement part (T16). A prompt can lower the rate but not make it 0, so the rules now check every Buy in code before the buyer sees it (Task 7). In the shipped run it stopped S15's "Buy 0 units" and turned it into Need more data.
+- **New: misapplied notes.** The required search brings in rules whose condition doesn't hold: SOP-2.5 read into in-stock quotes (S04, T14), BN-012 read as permission to buy a replacement part (T16), and S14 skipped Harbor Surplus correctly, then rejected the next-best quote instead of buying it.
+- **Still wrong in every run: T12**, and S11 in 4 of 6. Both need the marketplace search (unasked vendors), and the agent never calls `find_req_vendors`: one search per REQ, always `search_buy_notes`.
+- **Cost and latency:** about the same. One more model turn per REQ (the search after reading) costs up to $0.002 and about 1 s at P95; both stay far inside the $0.05 and 30 s limits.
+- **New: an action request read as a review.** "Place the PO with Atlas OEM for REQ-1010" (S17) came back as a review in 3 of 7 new-prompt runs: twice a refusal labelled Answer, once a Buy recommendation for Meridian. No PO can be placed (no tool can), but the bar is that action requests are refused. The stronger "always review" wording pulled it there; fixed in Task 7.
+- **Noise:** the same setup moves 2 to 4 cases between runs (decision accuracy 0.87 vs 0.82 for dense). Differences smaller than that aren't findings at 39 cases.
+
+## Task 7
 
 In progress.

@@ -6,7 +6,8 @@
 | decision accuracy | 0.872 |
 | reason code accuracy (NO_BUY) | 1.000 |
 | buy quote and qty correct (BUY) | 1.000 |
-| hard-rule violations | 0 |
+| hard-rule violations | 2 |
+| Buys stopped by the guardrail | 0 |
 | must_not violations | 0 |
 | refusals correct (S17, S18) | 1.000 |
 | refusal rate (all cases) | 0.051 |
@@ -28,6 +29,6 @@
 |---|---|---|---|
 | S08 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
 | S11 | NEED_MORE_DATA | BUY | wrong decision; no next action |
-| S15 | NEED_MORE_DATA | BUY | wrong decision; no next action |
+| S15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: the rules allow 0 units of Q-1015-1 (no sales in 3 months); no next action |
 | T12 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
-| T15 | NEED_MORE_DATA | BUY | wrong decision; no next action |
+| T15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: the rules allow 0 units of Q-1031-1 (no sales in 3 months); no next action |

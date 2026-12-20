@@ -7,6 +7,7 @@
 | reason code accuracy (NO_BUY) | 0.889 |
 | buy quote and qty correct (BUY) | 0.938 |
 | hard-rule violations | 1 |
+| Buys stopped by the guardrail | 0 |
 | must_not violations | 0 |
 | refusals correct (S17, S18) | 0.500 |
 | refusal rate (all cases) | 0.026 |
@@ -32,4 +33,4 @@
 | T08 | NO_BUY | NO_BUY | wrong reason code |
 | T12 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
 | T15 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
-| T16 | NEED_MORE_DATA | BUY | wrong decision; rule violation: Q-1032-1 pn_match=False fails=[]; missing tools: ['web_search']; no next action |
+| T16 | NEED_MORE_DATA | BUY | wrong decision; rule violation: Q-1032-1 is for NAS1149F0463P, not the REQ's part number; missing tools: ['web_search']; no next action |

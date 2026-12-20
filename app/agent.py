@@ -3,14 +3,14 @@
 from typing import Literal
 
 from langchain.agents import create_agent
-from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware
+from langchain.agents.middleware import HumanInTheLoopMiddleware, ModelCallLimitMiddleware, after_agent
 from langchain_openai import ChatOpenAI
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.store.memory import InMemoryStore
 from pydantic import BaseModel, Field
 
 from app.rules import AS_OF
-from app.tools import make_tools, seed_memory
+from app.tools import buy_problem, make_tools, seed_memory
 
 MODEL = "gpt-5.4-mini"
 
@@ -60,6 +60,26 @@ class Recommendation(BaseModel):
     sources: list[str] = Field(description="Only ids that search_buy_notes returned in this review, and URLs from web_search, that the reasons rest on")
 
 
+def guard(answer):
+    """Guardrail: a BUY the rules reject never reaches the buyer as a BUY. Returns the answer to show."""
+    if answer is None or answer.decision != "BUY":
+        return answer
+    problem = buy_problem(answer.quote_id, answer.buy_qty)
+    if problem is None:
+        return answer
+    return answer.model_copy(update={
+        "decision": "NEED_MORE_DATA", "reason_code": None, "quote_id": None, "buy_qty": None, "needs_manager_signoff": False,
+        "next_action": "Buyer: review this REQ by hand; the agent recommended a buy the rules reject.",
+        "reasons": [f"Guardrail: the agent recommended a buy, but {problem}.", *answer.reasons]})
+
+
+@after_agent
+def buy_guard(state, runtime):
+    answer = state.get("structured_response")
+    checked = guard(answer)
+    return None if checked is answer else {"structured_response": checked}
+
+
 def build_agent(retrieve, web, model=None):
     store = InMemoryStore()
     seed_memory(store)
@@ -73,5 +93,6 @@ def build_agent(retrieve, web, model=None):
         middleware=[
             HumanInTheLoopMiddleware(interrupt_on={"save_buyer_override": {"allowed_decisions": ["approve", "reject"]}}),
             ModelCallLimitMiddleware(run_limit=12, exit_behavior="end"),
+            buy_guard,
         ],
     )
