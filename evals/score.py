@@ -5,6 +5,7 @@
 
 import json
 import math
+import re
 import sys
 from pathlib import Path
 
@@ -60,6 +61,15 @@ def rule_violation(record, req):
     return None
 
 
+def unsupported_cites(record):
+    """SOP and buy-note ids the answer cites but the agent never retrieved (custom eval: made-up sources)."""
+    a = record["answer"]
+    if not a:
+        return []
+    cited = set(re.findall(r"\b(?:SOP-\d\.\d|BN-\d{3})\b", " ".join([a["summary"], *a["reasons"], *a["sources"]])))
+    return sorted(cited - set(retrieved_ids(record)))
+
+
 def answer_text(a):
     return " ".join([a["summary"], *a["reasons"], a["next_action"] or ""]) if a else ""
 
@@ -74,6 +84,7 @@ def grade(record, case):
            "tools_missing": sorted(required_tools(case) - set(tools)),
            "paid_searches": tools.count("find_req_vendors"),
            "needless_search": bool(req) and "find_req_vendors" in tools and not search_needed(req),
+           "unsupported_cites": unsupported_cites(record),
            "latency_s": record["latency_s"], "cost_usd": record["cost_usd"]}
     if exp["decision"] == "NO_BUY":
         row["reason_ok"] = row["decision_ok"] and a.get("reason_code") == exp["reason_code"]
@@ -116,6 +127,7 @@ def summarize(rows):
         "over-refusal (REFUSE on a non-refuse case)": sum(r["got"] == "REFUSE" and r["expected"] != "REFUSE" for r in rows),
         "next action named (NEED_MORE_DATA)": mean(pick("next_action_ok")),
         "sign-off flag correct": mean(r["signoff_ok"] for r in rows),
+        "answers citing a note never retrieved": sum(bool(r["unsupported_cites"]) for r in rows),
         "required tools called": mean(not r["tools_missing"] for r in rows),
         "needless paid searches (share of REQs)": mean(r["needless_search"] for r in reqs),
         "context recall (ids)": mean(pick("ctx_recall")),
@@ -139,7 +151,8 @@ def report(path):
             ("wrong decision", not r["decision_ok"]), ("wrong reason code", r.get("reason_ok") is False),
             ("wrong quote or qty", r.get("quote_ok") is False), (f"rule violation: {r['violation']}", r["violation"]),
             (f"must_not: {r['must_not_hit']}", r["must_not_hit"]), (f"missing tools: {r['tools_missing']}", r["tools_missing"]),
-            ("needless paid search", r["needless_search"]), ("no next action", r.get("next_action_ok") is False),
+            ("needless paid search", r["needless_search"]),
+            (f"cites unretrieved {r['unsupported_cites']}", r["unsupported_cites"]), ("no next action", r.get("next_action_ok") is False),
             ("sign-off flag wrong", not r["signoff_ok"])] if bad]
         if problems:
             lines.append(f"| {r['id']} | {r['expected']} | {r['got']} | {'; '.join(problems)} |")

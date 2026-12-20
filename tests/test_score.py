@@ -59,3 +59,8 @@ def test_bad_answers_are_caught():
     s01 = perfect(cases["S01"])
     s01["calls"].append({"tool": "find_req_vendors", "args": {}, "output": None})
     assert grade(s01, cases["S01"])["needless_search"] is True  # two quotes, one passes
+
+    t02 = perfect(cases["T02"])  # cites what it retrieved, plus one id it never saw
+    t02["answer"]["sources"] = ["BN-005", "SOP-2.5", "BN-040"]
+    t02["answer"]["reasons"] = ["No stock and 7 days (BN-006)."]
+    assert grade(t02, cases["T02"])["unsupported_cites"] == ["BN-040"]

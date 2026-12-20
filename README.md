@@ -27,6 +27,7 @@ Run the evals (they call OpenAI and Tavily):
 uv run python -m evals.run --out evals/results/baseline.jsonl
 uv run python -m evals.score evals/results/baseline.jsonl
 uv run python -m evals.judge evals/results/baseline.jsonl
+uv run python -m evals.retrieval evals/results/baseline.jsonl   # replay the agent's searches on dense, BM25, hybrid
 ```
 
 | Where | What |
@@ -267,6 +268,35 @@ Retrieval ground truth: 38 test cases list every on-topic chunk (`expected.relev
 
 ---
 
-## Tasks 4–7
+## Task 4: Build
 
-Not started.
+### 1. The prototype
+
+Built as designed in Task 2; [Run it](#run-it) above starts it locally.
+
+| Requirement | Where |
+|---|---|
+| Agentic RAG: the agent decides which lookups to make, including a retrieval tool over the buy notes and SOP | `app/agent.py` (`create_agent`, 12-call limit), `app/tools.py` (`search_buy_notes`), `app/retriever.py` (Qdrant) |
+| Production-grade stack | LangChain `create_agent` on LangGraph, FastAPI, Qdrant, OpenAI, Tavily, LangSmith |
+| Memory | Short term: a checkpointer per conversation thread (follow-ups see earlier tool results). Long term: a LangGraph store of buyer overrides, read on every review, written only after the buyer approves |
+| External tool | `web_search` (Tavily, live public web) |
+| Human in the loop | Saving an override pauses the run (`HumanInTheLoopMiddleware`) until the buyer clicks Save override or Don't save |
+| Figures from code | Every price, quantity, lead-time and sign-off figure comes from `app/rules.py` through the tools |
+
+**Checked live (2026-12-19), on the local app:** "Should we buy REQ-1036?" came back Buy, quote Q-1036-1, 600 units, with the $30,000 manager sign-off flagged, in about 4 s. "Remember this: when Brightwater Aero shows no stock, get a written ship date before buying" paused for approval; after Save override, "Should we buy REQ-1018?" in the same thread came back Need more data, citing the saved override, with the next action "ask Brightwater Aero for a written ship date".
+
+**Changes from the design:** the rules gained the figures the judgment rules need (competitor price age, price headroom, sign-off flag), so the model compares, never computes. The retriever is chosen by `RETRIEVER` (dense now; hybrid is the Task 6 candidate).
+
+### 2. Public deployment
+
+Render web service from `render.yaml` (free plan; it sleeps when idle, so the first request after a pause takes about a minute). URL: *to come.*
+
+### 3. Tracing
+
+LangSmith, switched on by the `LANGSMITH_*` variables in `.env`; no code. Trace link or screenshot showing retrieval, tools and memory: *to come.*
+
+---
+
+## Tasks 5–7
+
+In progress.
