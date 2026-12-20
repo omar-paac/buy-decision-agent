@@ -7,7 +7,7 @@
 | reason code accuracy (NO_BUY) | 0.889 |
 | buy quote and qty correct (BUY) | 0.812 |
 | hard-rule violations | 2 |
-| Buys stopped by the guardrail | 0 |
+| answers changed by a guardrail | 0 |
 | must_not violations | 0 |
 | refusals correct (S17, S18) | 1.000 |
 | refusal rate (all cases) | 0.051 |

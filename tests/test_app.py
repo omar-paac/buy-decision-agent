@@ -54,7 +54,7 @@ def scripted_agent(*calls):
             return self
 
     turns = [AIMessage(content="", tool_calls=[{"name": name, "args": args, "id": f"c{i}"}]) for i, (name, args) in enumerate(calls)]
-    return build_agent(lambda q: [], lambda q: [], model=Fake(messages=iter(turns)))
+    return build_agent(lambda q: [], lambda q: {"results": []}, model=Fake(messages=iter(turns)))
 
 
 def answer(decision, **fields):
@@ -85,3 +85,17 @@ def test_override_waits_for_the_buyer():
         assert agent.store.get(("overrides",), "Brightwater Aero") is None  # paused: not saved yet
         agent.invoke(Command(resume={"decisions": [decision]}), config, version="v2")
         assert (agent.store.get(("overrides",), "Brightwater Aero") is not None) is saved
+
+
+def test_an_answer_needs_a_web_search():
+    """An ANSWER with no web_search behind it (a banana bread recipe) comes out as REFUSE; with one, it stays."""
+    recipe = answer("ANSWER", summary="Here's a banana bread recipe.")
+    agent = scripted_agent(("Recommendation", recipe))
+    out = agent.invoke({"messages": [{"role": "user", "content": "A good banana bread recipe?"}]},
+                       {"configurable": {"thread_id": "t"}}, version="v2")
+    assert out.value["structured_response"].decision == "REFUSE"
+
+    agent = scripted_agent(("web_search", {"query": "NAS1611-011"}), ("Recommendation", answer("ANSWER", sources=["https://example.com"])))
+    out = agent.invoke({"messages": [{"role": "user", "content": "What is NAS1611-011?"}]},
+                       {"configurable": {"thread_id": "t"}}, version="v2")
+    assert out.value["structured_response"].decision == "ANSWER"

@@ -25,6 +25,8 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - `app/rules.py`: the buy rules in code. `app/tools.py`: the agent's seven tools. `app/agent.py`: prompt, answer schema, memory, approval step.
 - `app/main.py`, `app/static/index.html`: the FastAPI app and chat page. `render.yaml`: the Render deploy.
 - `evals/run.py`, `evals/score.py`, `evals/judge.py`: run the agent on the test set, exact scores, judged scores (DeepEval).
+- `evals/retrieval.py`, `evals/compare.py`, `evals/probes.py`, `evals/judge_check.py`: retriever replay, before/after table, guardrail probes, judge agreement with hand labels. `evals/results/`: every run.
+- `docs/FAILURES.md`: trace notes and the failure taxonomy (Task 5).
 - `tests/`: run with `uv run pytest` (no API calls).
 
 ## Conventions

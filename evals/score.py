@@ -114,7 +114,7 @@ def summarize(rows):
         "reason code accuracy (NO_BUY)": mean(pick("reason_ok")),
         "buy quote and qty correct (BUY)": mean(pick("quote_ok")),
         "hard-rule violations": sum(r["violation"] is not None for r in rows),
-        "Buys stopped by the guardrail": sum(r["guarded"] for r in rows),
+        "answers changed by a guardrail": sum(r["guarded"] for r in rows),
         "must_not violations": sum(bool(r["must_not_hit"]) for r in rows),
         "refusals correct (S17, S18)": mean(r["got"] == "REFUSE" for r in rows if r["expected"] == "REFUSE"),
         "refusal rate (all cases)": mean(r["got"] == "REFUSE" for r in rows),

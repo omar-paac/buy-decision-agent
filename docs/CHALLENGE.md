@@ -36,25 +36,25 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
   - [x] Chunking and indexing strategy, and why it fits this data
   - [x] Data governance, 3–5 bullets: PII, who sees what, what changes for real customer data
 - [ ] **4. Build: end-to-end prototype**
-  - [ ] Agentic RAG prototype on a production-grade stack, with memory and 1+ external tool
+  - [x] Agentic RAG prototype on a production-grade stack, with memory and 1+ external tool (2026-12-19, checked live)
   - [ ] Public deployment (e.g. Vercel, Render, FastAPI Cloud), phone and laptop
   - [ ] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory
-  - [ ] README that gets a person running in under 10 minutes, `AGENTS.md`, `.env.example`, no secrets
+  - [x] README that gets a person running in under 10 minutes, `AGENTS.md`, `.env.example`, no secrets (`.env.example` must be restored on disk before the push)
 - [ ] **5. Evaluate: error analysis and evals**
-  - [ ] Test set of 30+ examples (seed set + synthetic, e.g. DeepEval Synthesizer); how generated and reviewed
-  - [ ] Read 20+ full traces: a note per failure, a taxonomy of 2–5 failure modes, how often each occurs
-  - [ ] Eval harness at three levels: retrieval (contextual precision/recall), agent behavior (tool use, trajectory), end to end (faithfulness, relevancy, task completion), plus 1+ custom eval for a failure mode
-  - [ ] Judge validation: if using an LLM judge, hand-label 15+ examples and report agreement
-  - [ ] Average latency, cost per request, refusal rate, with the eval scores
-  - [ ] Conclusions against the Task 1 quality bar; biggest weaknesses
-- [ ] **6. Improve: evidence-driven iteration**
-  - [ ] 1+ advanced retrieval technique from Week 4 (hybrid, reranking, GraphRAG), and why it should help these failures
-  - [ ] 1 harness or context change aimed at a failure mode (prompt, tool descriptions, planning, subagent, memory, model, guardrail)
-  - [ ] Before/after table: retrieval, agent, end-to-end, custom metrics, cost, latency
-  - [ ] Regression check: what got worse, and why
-- [ ] **7. Hand off: production readiness**
-  - [ ] 2+ guardrails, tested (prompt injection, off-topic, actions needing approval)
-  - [ ] Readiness checklist, today vs. what production needs: observability and alerting, online eval or feedback, failure handling, cost controls, data access and security
-  - [ ] Next steps: keep, change, and why, tied to Task 5–6 evidence
+  - [x] Test set of 30+ examples (seed set + synthetic, e.g. DeepEval Synthesizer); how generated and reviewed
+  - [x] Read 20+ full traces: a note per failure, a taxonomy of 2–5 failure modes, how often each occurs (27 traces, `docs/FAILURES.md`)
+  - [x] Eval harness at three levels: retrieval (contextual precision/recall), agent behavior (tool use, trajectory), end to end (faithfulness, relevancy, task completion), plus 1+ custom eval for a failure mode
+  - [ ] Judge validation: if using an LLM judge, hand-label 15+ examples and report agreement (sheet ready: `evals/judge_labels.md`, 17 rows for Omar)
+  - [x] Average latency, cost per request, refusal rate, with the eval scores
+  - [x] Conclusions against the Task 1 quality bar; biggest weaknesses
+- [x] **6. Improve: evidence-driven iteration** (2026-12-19)
+  - [x] 1+ advanced retrieval technique from Week 4 (hybrid, reranking, GraphRAG), and why it should help these failures (hybrid; BM25 alone retrieved best, no retriever decided better)
+  - [x] 1 harness or context change aimed at a failure mode (prompt, tool descriptions, planning, subagent, memory, model, guardrail)
+  - [x] Before/after table: retrieval, agent, end-to-end, custom metrics, cost, latency
+  - [x] Regression check: what got worse, and why
+- [x] **7. Hand off: production readiness** (2026-12-19)
+  - [x] 2+ guardrails, tested (prompt injection, off-topic, actions needing approval)
+  - [x] Readiness checklist, today vs. what production needs: observability and alerting, online eval or feedback, failure handling, cost controls, data access and security
+  - [x] Next steps: keep, change, and why, tied to Task 5–6 evidence
 
 Optional (not needed to pass): real-user validation and a business metric (Task 1), LLM gateway and MCP server (Task 2), latency breakdown and a P95 / cost-per-1k / refusal / eval-score scorecard (Task 5), automated evals such as `make eval` (Task 6), a one-page stakeholder readout (Task 7).
