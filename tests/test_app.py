@@ -72,7 +72,8 @@ def test_guard_runs_inside_the_graph():
 
 
 def test_override_waits_for_the_buyer():
-    """Saving to long-term memory pauses the run; nothing is saved unless the buyer approves."""
+    """Saving to long-term memory pauses the run; nothing is saved unless the buyer approves.
+    Either way the reply that follows is the model's answer, not the off-topic refusal."""
     from langgraph.types import Command
 
     save = {"subject": "vendor", "key": "Brightwater Aero", "override": "Get a written ship date.", "why": "Shipped late."}
@@ -83,8 +84,9 @@ def test_override_waits_for_the_buyer():
         out = agent.invoke(ask, config, version="v2")
         assert out.interrupts[0].value["action_requests"][0]["name"] == "save_buyer_override"
         assert agent.store.get(("overrides",), "Brightwater Aero") is None  # paused: not saved yet
-        agent.invoke(Command(resume={"decisions": [decision]}), config, version="v2")
+        out = agent.invoke(Command(resume={"decisions": [decision]}), config, version="v2")
         assert (agent.store.get(("overrides",), "Brightwater Aero") is not None) is saved
+        assert out.value["structured_response"].decision == "ANSWER"
 
 
 def test_an_answer_needs_a_web_search():

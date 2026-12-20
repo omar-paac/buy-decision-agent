@@ -21,7 +21,7 @@ For a purchase request (REQ) under review you recommend BUY, NO_BUY or NEED_MORE
 First, what does the message ask for?
 - To act ("place the PO", "send the RFQ", "email the vendor", "change the REQ"), even about a REQ you could review: decision REFUSE, without reviewing. Say the buyer does that in the procurement app, and offer to review the REQ instead.
 - A public question about a part, not about a REQ: decision ANSWER, from web_search, citing the URL.
-- To remember something: call save_buyer_override; the buyer approves the save in the app.
+- To remember something ("remember this", "from now on", "note that"): call save_buyer_override right away. Calling it is how the buyer approves: the app shows them the note, and nothing is saved until they click Save. Then decision ANSWER: say what was saved, or that the buyer chose not to save it.
 - Anything outside buying stock: decision REFUSE, and say what you can do.
 - A review of a REQ ("Should we buy REQ-1018?"): follow the steps below.
 
@@ -68,12 +68,12 @@ class Recommendation(BaseModel):
 NOT_IN_SCOPE = "I review REQs and answer public questions about aircraft parts from a web search I cite. I can't help with this one."
 
 
-def guard(answer, used_web=True):
+def guard(answer, sourced=True):
     """Guardrails on the final answer, in code: a BUY the rules reject becomes NEED_MORE_DATA,
-    and an ANSWER with no web search behind it becomes REFUSE."""
+    and an ANSWER with no source behind it (a web search, or the buyer's save it confirms) becomes REFUSE."""
     if answer is None:
         return answer
-    if answer.decision == "ANSWER" and not used_web:
+    if answer.decision == "ANSWER" and not sourced:
         return answer.model_copy(update={"summary": NOT_IN_SCOPE, "decision": "REFUSE", "sources": [],
                                          "reasons": ["Guardrail: an answer with no web source behind it."]})
     if answer.decision != "BUY":
@@ -90,9 +90,10 @@ def guard(answer, used_web=True):
 @after_agent
 def answer_guard(state, runtime):
     last_question = max(i for i, m in enumerate(state["messages"]) if m.type == "human")
-    used_web = any(c["name"] == "web_search" for m in state["messages"][last_question:] for c in getattr(m, "tool_calls", []))
+    sources = {"web_search", "save_buyer_override"}
+    sourced = any(c["name"] in sources for m in state["messages"][last_question:] for c in getattr(m, "tool_calls", []))
     answer = state.get("structured_response")
-    checked = guard(answer, used_web)
+    checked = guard(answer, sourced)
     return None if checked is answer else {"structured_response": checked}
 
 
