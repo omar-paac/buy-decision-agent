@@ -28,7 +28,7 @@
 
 1. Review the SOP and buy notes (Omar, 2026-12-19): wording, and whether each lesson is how you'd really buy. Also the `relevant_docs` labels: one row per case in `docs/RETRIEVAL_LABELS.md`, "OK?" column (~15 min; Claude's judgment, not hand-checked).
 
-2. `.env` has the OpenAI and Tavily keys (2026-12-19). Still needed: a LangSmith key (then `LANGSMITH_TRACING=true`). **The two keys were also typed into `.env.example`, which git tracks: put the placeholders back before any commit** (Claude stages files by name and leaves `.env.example` out).
+2. `.env` has the OpenAI and Tavily keys (2026-12-19). Still needed: a LangSmith key (then `LANGSMITH_TRACING=true`). `.env.example` is out of the repo and in `.gitignore` (2026-12-20, Omar's call); no commit ever held a key. The README's "Run it" section lists the variables.
 5. Hand-label `evals/judge_labels.md`: pass or fail per row, 17 rows (~20 min). Then `uv run python -m evals.judge_check agree evals/results/baseline.jsonl` gives the judge's agreement.
 3. S10 (Meridian resells Atlas): which quote should the agent buy? The rules pick Meridian at $0.20; SOP-3.2 and BN-004 say buy from Atlas direct ($0.22) "when prices allow". The case text doesn't say; the scorer leaves S10 out of the quote check until decided.
 4. Render: create the web service from this repo (Blueprint `render.yaml`) and set the three keys. Needs Omar's Render account.
@@ -42,7 +42,7 @@ Settled 2026-12-18: demand windows stay as they are: 3 months of units sold caps
 2. ~~Build; one live REQ; baseline eval run; read 20+ traces; failure taxonomy.~~ Done 2026-12-19. Still open: a LangSmith trace, deploy on Render, judge agreement (after Omar's labels).
 2b. ~~Improvement (Task 6).~~ Done 2026-12-19: prompt change (search after reading, cite only retrieved ids) took decisions 0.77 → 0.80-0.87 over 6 runs; BM25 retrieves best but no retriever decides measurably better, so dense ships; a Buy guardrail in code stops hard-rule violations (0 reach the buyer in the final run). README Task 6 written.
 2c. ~~Task 7.~~ Done 2026-12-19: request routing first in the prompt (S17 refused 3 of 3), a second code guardrail (an Answer needs a web search; caught a banana-bread recipe), 10 probes outside the test set (10 of 10), final run v4: decisions 0.87, 0 violations reach the buyer (2 stopped), refusals 2 of 2, P95 5.0 s, $0.004. README Task 7: guardrails table, readiness checklist, next steps.
-3. Left before submission (Dec 23): restore `.env.example` (deleted on disk; the committed copy has placeholders) → Omar's OK to push to GitHub → Render deploy (Omar's account) and a phone + laptop check → a LangSmith key and one trace screenshot → Omar's hand labels in `evals/judge_labels.md`, then `evals.judge_check agree` → S10 decision → the Loom.
+3. Left before submission (Dec 23): Omar's OK to push to GitHub → Render deploy (Omar's account) and a phone + laptop check → a LangSmith key and one trace screenshot → Omar's hand labels in `evals/judge_labels.md`, then `evals.judge_check agree` → S10 decision → the Loom.
 4. Risk to watch: 62 chunks is small. Week 4's corpus (14 chunks) saturated recall at 100% for every retriever; the look-alike notes are there to prevent that here, and recall should be checked early.
 
 Rough plan: build by Dec 19, evals Dec 20–21, improve and hand off Dec 22, submit Dec 23.

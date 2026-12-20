@@ -13,7 +13,26 @@ You need [uv](https://docs.astral.sh/uv/), an OpenAI API key and a Tavily API ke
 ```powershell
 git clone https://github.com/omar-paac/buy-decision-agent
 cd buy-decision-agent
-copy .env.example .env    # then put your keys in .env
+```
+
+Create a file named `.env` in that folder (git ignores it) with these lines and your keys. On Render, set the same names as environment variables.
+
+```
+# OpenAI: the agent model (gpt-5.4-mini), the embeddings (text-embedding-3-small) and the eval judge.
+OPENAI_API_KEY=sk-...
+# Tavily: the web_search tool (public part information only).
+TAVILY_API_KEY=tvly-...
+# Retriever for search_buy_notes: dense (default), hybrid or bm25.
+RETRIEVER=dense
+# LangSmith: set to true once the key below is real; every request then shows as one trace.
+LANGSMITH_TRACING=false
+LANGSMITH_API_KEY=lsv2_...
+LANGSMITH_PROJECT=buy-decision-agent
+```
+
+Then:
+
+```powershell
 uv sync
 uv run pytest             # no API calls; checks the data, rules, tools and eval scorer
 uv run uvicorn app.main:app --reload

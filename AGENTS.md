@@ -9,7 +9,7 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - **Synthetic data only.** Never add real company, customer, vendor, price or sales data. Part numbers are public AN/MS/NAS standard parts.
 - The agent recommends; a person decides. No code path places orders, sends email or changes a REQ.
 - Python computes every figure (markup, quantities, lead-time cover); the model explains.
-- Never commit `.env`. `.env.example` lists every variable.
+- Never commit `.env`, and keep `.env.example` out of the repo (Omar's call, 2026-12-20). The README's "Run it" section lists every variable.
 
 ## Layout
 

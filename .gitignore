@@ -1,4 +1,6 @@
 .env
+# kept out of the repo by choice; the README lists the variables
+.env.example
 .venv/
 __pycache__/
 *.pyc
