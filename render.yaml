@@ -13,6 +13,8 @@ services:
         sync: false
       - key: LANGSMITH_API_KEY
         sync: false
+      - key: RETRIEVER
+        value: dense
       - key: LANGSMITH_TRACING
         value: "true"
       - key: LANGSMITH_PROJECT

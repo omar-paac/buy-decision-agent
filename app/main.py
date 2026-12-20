@@ -13,7 +13,7 @@ from pydantic import BaseModel
 load_dotenv()
 
 from app.agent import build_agent  # noqa: E402  (after load_dotenv, so the keys are set)
-from app.retriever import build_dense  # noqa: E402
+from app.retriever import build  # noqa: E402
 from app.tools import tavily_search  # noqa: E402
 
 PAGE = Path(__file__).parent / "static" / "index.html"
@@ -22,7 +22,7 @@ state = {}
 
 @asynccontextmanager
 async def lifespan(app):
-    state["agent"] = build_agent(build_dense(), tavily_search())
+    state["agent"] = build_agent(build(), tavily_search())
     yield
 
 

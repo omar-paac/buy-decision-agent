@@ -16,7 +16,7 @@ load_dotenv()
 from langchain_core.messages import AIMessage, ToolMessage  # noqa: E402
 
 from app.agent import build_agent  # noqa: E402
-from app.retriever import build_dense  # noqa: E402
+from app.retriever import build  # noqa: E402
 from app.tools import tavily_search  # noqa: E402
 
 EVALS = Path(__file__).parent
@@ -63,12 +63,13 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--cases", help="comma-separated case ids; default all")
     parser.add_argument("--tag", default=time.strftime("%H%M%S"), help="thread id prefix, so reruns don't share memory")
+    parser.add_argument("--retriever", default="dense", choices=["dense", "bm25", "hybrid"])
     args = parser.parse_args()
 
     cases = load_cases()
     if args.cases:
         cases = [c for c in cases if c["id"] in args.cases.split(",")]
-    agent = build_agent(build_dense(), tavily_search())
+    agent = build_agent(build(args.retriever), tavily_search())
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", encoding="utf-8", newline="\n") as f:
