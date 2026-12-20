@@ -4,7 +4,7 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 > **All data in this repo is synthetic.** The company (Cascade Aero Supply), its customers, vendors, prices, stock and sales are made up. Part numbers are public military and aerospace standard parts (AN, MS, NAS), used only so the public web search has something real to find.
 
-AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted. Not yet: the public deployment, a LangSmith trace, the judge's hand labels.**
+AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted. Not yet: the public deployment, the trace screenshot, the judge's hand labels.**
 
 ## Run it
 
@@ -247,7 +247,7 @@ flowchart LR
 | **Vector DB:** Qdrant in memory, built at startup | 62 chunks embed in about a second, so there's no database server to run or pay for. | Qdrant Cloud (persistent; needed at real scale); pgvector; plain numpy (no path to filters or hybrid search). |
 | **Keyword search:** `rank-bm25` | Part numbers and vendor names must match exactly; BM25 plus dense with RRF is the Task 6 hybrid retriever, reusing the Week 4 code. | A cross-encoder reranker (too slow on CPU and a 2.2 GB model to deploy); Cohere rerank (another key; only if hybrid fails on look-alike notes). |
 | **Web search:** Tavily | Returns cleaned page text with URLs to cite; used in the course. | Brave or SerpAPI (raw results, more parsing). |
-| **Tracing:** LangSmith | Two environment variables trace every model and tool call, including retrieval and memory. | Langfuse, Arize Phoenix (self-hosting or more setup). |
+| **Tracing:** LangSmith | Environment variables alone trace every model and tool call, including retrieval and memory. | Langfuse, Arize Phoenix (self-hosting or more setup). |
 | **Evals:** DeepEval + pytest | DeepEval for judged metrics (faithfulness, relevancy, contextual precision and recall); pytest for exact ones (decision, reason code, hard-rule violations, needless searches). | RAGAS (overlaps DeepEval; one judged framework is enough). |
 | **UI:** one HTML page served by FastAPI | One app and one deploy; a mobile-first page works on phone and laptop. | Streamlit (weaker on mobile, awkward with the approval step); Next.js (a second app and deploy). |
 | **Deployment:** Render web service from GitHub | Deploys a FastAPI app from the repo with environment variables for keys. The free tier sleeps when idle, so the first request after a pause is slow. | FastAPI Cloud; Vercel (serverless: the in-memory index rebuilds on every cold start). |
@@ -319,7 +319,9 @@ Render web service from `render.yaml` (free plan; it sleeps when idle, so the fi
 
 ### 3. Tracing
 
-LangSmith, switched on by the `LANGSMITH_*` variables in `.env`; no code. Trace link or screenshot showing retrieval, tools and memory: *to come.*
+LangSmith (AWS US region), switched on by the `LANGSMITH_*` variables in `.env`; no tracing code. Every run goes to the LangSmith agent `my-buy-agent-aie11`: its `local` environment from a laptop, `production` from Render, so the two never mix. Eval and probe runs carry `eval` and `probe` tags.
+
+First trace (2026-12-20, "Should we buy REQ-1018?"): the model reads the REQ through `get_req_triage`, `get_req_quotes` and `get_buyer_memory` (memory) in one turn, then searches the buy notes with "MS21919WDG8 Brightwater Aero no stock 7 day lead time" (retrieval), then answers Need more data. Three model calls, 7,664 tokens, $0.0046. Screenshot: *to come.*
 
 ---
 
@@ -490,7 +492,7 @@ Final run with all of the above (`evals/results/v4-final.md`), against the Task 
 
 | Area | Today (prototype) | Production needs |
 |---|---|---|
-| **Observability and alerting** | LangSmith tracing switched on by environment variables (no key yet, so no traces); every eval run saved with each tool call, tokens, cost and latency | Traces on every request; alerts on P95 latency over 30 s, error rate, guardrail firing rate, cost per day. For real prices and vendors, self-hosted tracing (Langfuse) or redacted traces |
+| **Observability and alerting** | LangSmith tracing on every request (since 2026-12-20; `local` environment now, `production` once deployed); every eval run saved with each tool call, tokens, cost and latency | Traces on every request; alerts on P95 latency over 30 s, error rate, guardrail firing rate, cost per day. For real prices and vendors, self-hosted tracing (Langfuse) or redacted traces |
 | **Online eval and feedback** | Offline only: 39 cases + 10 probes, run by hand | Log the buyer's final decision next to the agent's: agreement rate is the online metric, and each disagreement becomes a test case. A weekly judged sample of live answers |
 | **Failure handling** | A tool error goes back to the model as a message; the call limit ends loops; the Buy and Answer guardrails catch bad final answers. No retries, no timeout: if OpenAI is down the page shows an error | Retries with backoff and a timeout on model and tool calls; when a review can't finish, say so ("review this one by hand") rather than an error page |
 | **Cost controls** | $0.004 per REQ, 12-call cap, the marketplace search treated as paid and scored for needless use | A daily budget alert, per-user rate limits, a cache for triage and quotes within a review session |

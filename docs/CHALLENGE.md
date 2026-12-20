@@ -38,7 +38,7 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
 - [ ] **4. Build: end-to-end prototype**
   - [x] Agentic RAG prototype on a production-grade stack, with memory and 1+ external tool (2026-12-19, checked live)
   - [ ] Public deployment (e.g. Vercel, Render, FastAPI Cloud), phone and laptop
-  - [ ] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory
+  - [ ] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory (tracing on and a REQ-1018 trace recorded 2026-12-20; screenshot to come)
   - [x] README that gets a person running in under 10 minutes, `AGENTS.md`, `.env.example`, no secrets (no `.env.example`, by Omar's choice; the README's "Run it" section lists every variable instead)
 - [ ] **5. Evaluate: error analysis and evals**
   - [x] Test set of 30+ examples (seed set + synthetic, e.g. DeepEval Synthesizer); how generated and reviewed
