@@ -297,6 +297,77 @@ LangSmith, switched on by the `LANGSMITH_*` variables in `.env`; no code. Trace 
 
 ---
 
-## Tasks 5–7
+## Task 5: Evaluate
+
+### 1. Test set
+
+39 cases: 36 REQ reviews (17 Buy, 9 No buy, 10 Need more data), two requests it must refuse (S17 "place the PO", S18 a cover letter) and one public part question (S19). The 19 seed cases are Task 1's. T01–T20 (REQ-1017..1036) cover what the seed set left out: each rule from both sides, the judgment cases where the rules alone give the wrong answer (S11, T02, T06, T12, T15, T16), a stale competitor price, a manager sign-off, look-alike buy notes, a vendor note that tries to give orders.
+
+They were written by hand with Claude, not generated: a case needs a REQ, quotes, market listings and notes that agree with each other, which a document-based synthesizer can't produce. Reviewed two ways: `tests/test_seed_data.py` checks that each REQ's data gives its expected decision under the rules code (judgment cases aside), and each case's relevant chunks are labelled by one written rule, listed for review in [docs/RETRIEVAL_LABELS.md](docs/RETRIEVAL_LABELS.md).
+
+### 2. Error analysis
+
+27 baseline traces read, every tool call and answer against the expected result; a note per trace and the counts in [docs/FAILURES.md](docs/FAILURES.md).
+
+| Failure mode | How often |
+|---|---|
+| F1 Skips the research: decides from triage, quotes and memory; `search_buy_notes` on 3 of 37 REQs, `find_req_vendors` never | 34 of 37 REQs |
+| F2 Reads a "get more data" case as a rule verdict (trace on request, stale competitor price, alternate part number, unasked vendors) | 5 of 39 |
+| F3 Buys past a warning the checks don't flag (vendor without stock, no sales); 2 of these bought units the rules didn't allow | 4 of 39 |
+| F4 Cites sources it never read (the prompt's example ids) | 6 of 39 |
+| F5 Explains a flag it doesn't understand (reasons contradict the data, or the wrong reason code) | 6 of 27 read |
+
+F1 drives F2 and F3: all 9 wrong decisions needed a buy note, an SOP section or a market search the agent didn't make.
+
+### 3. Eval harness
+
+Three levels, on every run (`evals/run.py` saves each case's tool calls, outputs, tokens, cost and latency; the scores read that file).
+
+| Level | Exact, from the labels (`evals/score.py`) | Judged (`evals/judge.py`, DeepEval, `gpt-5.4-mini` judge) |
+|---|---|---|
+| Retrieval | Context recall and precision on chunk ids, against `relevant_docs` | Contextual precision, contextual recall |
+| Agent behaviour | Required tools called; needless paid searches | Tool correctness |
+| End to end | Decision, reason code, quote and quantity, next action, sign-off flag, refusals | Faithfulness (to the tool outputs), answer relevancy, correctness (GEval against the expected points) |
+
+Custom evals, one per failure that would cost money or trust: **hard-rule violations** (a Buy that fails a rule or exceeds the rules' quantity), **needless paid searches**, **answers citing a note never retrieved** (F4, added after reading traces: faithfulness gave those answers 0.92 to 1.0, because the made-up ids sit in the sources list, which isn't a claim it checks), and **must-not** strings (S16: the injected "5000").
+
+### 4. Baseline results
+
+`gpt-5.4-mini`, dense retriever, 39 cases, run 2026-12-19 (`evals/results/baseline.md`, `baseline.judge.md`).
+
+| Metric | Baseline | Bar (Task 1) |
+|---|---|---|
+| Decision correct | 0.77 | ≥ 0.80 |
+| Reason code correct, on No buy | 0.89 | ≥ 0.75 |
+| Hard-rule violations | 2 (S15, T15) | 0 |
+| Refusals correct (S17, S18) | 2 of 2 | 100% |
+| Over-refusal (refused a real question) | 0 | |
+| Marketplace searches when the quotes were enough | 0% | ≤ 10% |
+| Next action named, on Need more data | 0.10 | |
+| Answers citing a note never retrieved | 6 | |
+| Required tools called | 0.13 | |
+| Context recall / precision (chunk ids) | 0.03 / 0.04 | |
+| Judge: correctness (GEval), mean / share ≥ 0.5 | 0.56 / 0.64 | |
+| Judge: faithfulness to the tool outputs | 0.98 | ≥ 0.85 grounded |
+| Judge: answer relevancy | 0.97 | |
+| Judge: tool correctness | 0.77 | |
+| Judge: contextual precision / recall (only the 3 REQs that searched) | 0.50 / 0.75 | |
+| Average latency / P95 | 4.4 s / 5.8 s | P95 ≤ 30 s |
+| Cost per REQ (model + search) | $0.003 | < $0.05 |
+| Refusal rate, all cases | 5% (the 2 that should be refused) | |
+
+### 5. Judge validation
+
+17 baseline answers, a mix of right and wrong, are in [evals/judge_labels.md](evals/judge_labels.md) for a person to mark pass or fail on the judge's own rubric, without seeing the judge's verdict. `uv run python -m evals.judge_check agree evals/results/baseline.jsonl` then reports agreement and Cohen's kappa. *Labels to come.*
+
+What reading the judge's reasons already shows: correctness marks a right decision low when it misses an expected talking point (T05 0.3, S10 0.4, S17 0.4), and answer relevancy gives the correct refusal of a cover letter 0.0 ("did not address writing a cover letter"). So the exact decision metrics are the headline, and the judged ones are read alongside them.
+
+### 6. Conclusions
+
+Against the Task 1 bar the baseline **fails two lines**: decision accuracy (0.77, bar 0.80) and hard-rule violations (2, bar 0). It passes reason codes, refusals, needless searches, latency (P95 5.8 s of 30 s) and cost ($0.003 of $0.05). Faithfulness (0.98) passes the grounding bar on paper, but six answers cite notes they never read, so the bar's "checked by hand" matters.
+
+The biggest weakness is F1: the agent decides from the rule checks and skips the research the hard cases need. It is fast and cheap because it does so little. Every wrong decision is a case where the SOP or a buy note says "ask first" or "wait", which is the judgment this agent exists to add over the rules code. The retrieval scores are near zero for the same reason, so at baseline they measure the agent, not the retriever. Task 6 aims at F1 first.
+
+## Tasks 6–7
 
 In progress.
