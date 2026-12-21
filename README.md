@@ -4,7 +4,7 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 > **All data in this repo is synthetic.** The company (Cascade Aero Supply), its customers, vendors, prices, stock and sales are made up. Part numbers are public military and aerospace standard parts (AN, MS, NAS), used only so the public web search has something real to find.
 
-AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted. Not yet: the trace screenshot, the judge's hand labels.**
+AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted. Not yet: the judge's hand labels.**
 
 **Live app:** <https://buy-decision-agent.onrender.com> (free plan: after 15 idle minutes, the first request takes about a minute).
 
@@ -325,7 +325,11 @@ Checked live on 2026-12-21: "Should we buy REQ-1001?" gave Buy in 11 s; "Place t
 
 LangSmith (AWS US region), switched on by the `LANGSMITH_*` variables in `.env`; no tracing code. Every run goes to the LangSmith agent `my-buy-agent-aie11`: its `local` environment from a laptop, `production` from Render, so the two never mix. Eval and probe runs carry `eval` and `probe` tags.
 
-First trace (2026-12-20, "Should we buy REQ-1018?"): the model reads the REQ through `get_req_triage`, `get_req_quotes` and `get_buyer_memory` (memory) in one turn, then searches the buy notes with "MS21919WDG8 Brightwater Aero no stock 7 day lead time" (retrieval), then answers Need more data. Three model calls, 7,664 tokens, $0.0046. Screenshot: *to come.*
+First trace (2026-12-20, "Should we buy REQ-1018?"): the model reads the REQ through `get_req_triage`, `get_req_quotes` and `get_buyer_memory` (memory) in one turn, then searches the buy notes with "MS21919WDG8 Brightwater Aero no stock 7 day lead time" (retrieval), then answers Need more data. Three model calls, 7,664 tokens, $0.0046.
+
+The screenshot is the same question on the live app (`production`, 2026-12-21): one model turn calls `get_req_triage`, `get_req_quotes` and `get_buyer_memory` (memory) in parallel, the next searches the buy notes (retrieval, its query shown), and the last returns the structured answer, Need more data. 20.1 s on Render's free plan, 7,758 tokens, $0.0033.
+
+![LangSmith trace of "Should we buy REQ-1018?" on the live app: three parallel tool calls including get_buyer_memory, then search_buy_notes with its query, then the Need more data answer](docs/images/langsmith-trace.png)
 
 ---
 

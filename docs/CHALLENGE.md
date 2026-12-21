@@ -35,10 +35,10 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
   - [x] Data sources: role of each and when the agent uses which
   - [x] Chunking and indexing strategy, and why it fits this data
   - [x] Data governance, 3–5 bullets: PII, who sees what, what changes for real customer data
-- [ ] **4. Build: end-to-end prototype**
+- [x] **4. Build: end-to-end prototype** (2026-12-21)
   - [x] Agentic RAG prototype on a production-grade stack, with memory and 1+ external tool (2026-12-19, checked live)
   - [x] Public deployment (e.g. Vercel, Render, FastAPI Cloud), phone and laptop (https://buy-decision-agent.onrender.com, 2026-12-21)
-  - [ ] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory (tracing on and a REQ-1018 trace recorded 2026-12-20; screenshot to come)
+  - [x] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory (screenshot of the live REQ-1018 trace in the README, `docs/images/langsmith-trace.png`, 2026-12-21)
   - [x] README that gets a person running in under 10 minutes, `AGENTS.md`, `.env.example`, no secrets (no `.env.example`, by Omar's choice; the README's "Run it" section lists every variable instead)
 - [ ] **5. Evaluate: error analysis and evals**
   - [x] Test set of 30+ examples (seed set + synthetic, e.g. DeepEval Synthesizer); how generated and reviewed
