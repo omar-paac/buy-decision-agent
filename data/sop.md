@@ -12,7 +12,7 @@ This SOP covers stock buys of standard hardware (AN, MS and NAS parts) against a
 Purchasing sends RFQs and logs each vendor's answer as a quote on the REQ. The buyer reviews the REQ and decides: buy, no buy, or get more data first. The buy-decision assistant reads the REQ, the quotes, the marketplace and these notes, and recommends; it never places a PO, sends an RFQ or email, or changes a REQ. A purchasing manager signs off on large buys (see 6.1).
 
 ### 1.3 The three outcomes
-Every review ends in one of three answers. BUY: name the quote, the quantity and the unit cost. NO BUY: name the reason code (PRICE, QTY, LEADTIME, COND, or NOOFFER when quotes came in and none passes). NEED MORE DATA: name the next action a person takes and who takes it, such as "RFQ Osprey Lane and Velden" or "ask Velden for the trace documents".
+Every review ends in one of three answers. BUY: name the quote, the quantity and the unit cost. NO BUY: name the reason code (PRICE, QTY, LEADTIME, COND, or NOOFFER when quotes came in, none passes, and they fail on different rules; when every quote fails the same rule, name that rule). NEED MORE DATA: name the next action a person takes and who takes it, such as "RFQ Osprey Lane and Velden" or "ask Velden for the trace documents".
 
 ## 2 Quote checks
 

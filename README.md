@@ -4,7 +4,7 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 > **All data in this repo is synthetic.** The company (Cascade Aero Supply), its customers, vendors, prices, stock and sales are made up. Part numbers are public military and aerospace standard parts (AN, MS, NAS), used only so the public web search has something real to find.
 
-AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted. Not yet: the judge's hand labels.**
+AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted, judge validated against hand labels (2026-12-21).**
 
 **Live app:** <https://buy-decision-agent.onrender.com> (free plan: after 15 idle minutes, the first request takes about a minute).
 
@@ -139,7 +139,7 @@ Set before building. Measured on the Task 5 test set.
 | Lead time | ≤ 10 days, or longer when our stock covers demand for the whole wait | `LEADTIME` |
 | Condition | NE (new) or NS (new surplus) only | `COND` |
 | Trace | Full trace: an unbroken chain from the manufacturer through every company that held the part, to the vendor, to us | `COND` |
-| — | Quotes in, none passes | `NOOFFER` |
+| — | Quotes in, none passes, and they fail on different rules (when every quote fails the same rule, that rule is the code) | `NOOFFER` |
 
 **Lead time** is the vendor's time from our PO to the part shipping. A vendor with the part on the shelf ships in about 4–5 days (not expedited), which passes. The rule exists for quotes where the vendor has no stock and quotes a factory or back-order lead time (30, 60, 90 days): then we'd be out of stock for the whole wait, unless our own stock covers the demand until it arrives.
 
@@ -394,9 +394,21 @@ Custom evals, one per failure that would cost money or trust: **hard-rule violat
 
 ### 5. Judge validation
 
-17 baseline answers, a mix of right and wrong, are in [evals/judge_labels.md](evals/judge_labels.md) for a person to mark pass or fail on the judge's own rubric, without seeing the judge's verdict. `uv run python -m evals.judge_check agree evals/results/baseline.jsonl` then reports agreement and Cohen's kappa. *Labels to come.*
+17 baseline answers, a mix of right and wrong, were hand-labelled by the author (2026-12-21) in [evals/judge_labels.md](evals/judge_labels.md): pass or fail on the judge's own rubric, with each case's facts beside it and without seeing the judge's verdict. `uv run python -m evals.judge_check agree evals/results/baseline.jsonl` compares them with GEval correctness (pass = score ≥ 0.5); output in `evals/results/judge_agreement.txt`.
 
-What reading the judge's reasons already shows: correctness marks a right decision low when it misses an expected talking point (T05 0.3, S10 0.4, S17 0.4), and answer relevancy gives the correct refusal of a cover letter 0.0 ("did not address writing a cover letter"). So the exact decision metrics are the headline, and the judged ones are read alongside them.
+| | Judge pass | Judge fail |
+|---|---|---|
+| **Human pass** | 5 | 3 |
+| **Human fail** | 0 | 9 |
+
+**Agreement 0.82 (14 of 17), Cohen's kappa 0.64** (substantial). The judge never passed an answer the human failed; every disagreement is the judge failing an answer with the right decision:
+
+- **S10 (0.4), S17 (0.4):** an expected talking point missing ("Meridian is not a second source"; "the buyer places the PO"), though the decision and the reasons given were sound.
+- **T19 (0.0):** the judge misread the case. It took the agent's "full trace" for Larkspur as contradicting the expected trace gap, which belongs to the other vendor, Osprey Lane.
+
+One label changed after the first comparison. T08's two quotes fail on different rules (price, lead time); the agent said PRICE, and NOOFFER was expected. The human first passed it, which made 0.76 and 0.54, because the rules table and SOP described NOOFFER loosely ("quotes in, none passes") while the code and prompt use "the quotes fail on different rules". Both documents now say the latter, and T08 is a fail: PRICE describes only the dearer quote, and the cheapest one passes on price.
+
+So the judge is strict, not lenient: a judged pass can be trusted, but a low score is sometimes a right answer worded differently. Answer relevancy has the same blind spot on refusals (the correct refusal of a cover letter scored 0.0, "did not address writing a cover letter"). The exact metrics (decision, reason code, violations) stay the headline, and judged correctness reads as a lower bound.
 
 ### 6. Conclusions
 
@@ -494,7 +506,7 @@ Final run with all of the above (`evals/results/v5-final.md`, after the save fix
 | Hard-rule violations reaching the buyer | 0 (2 stopped) | 0 |
 | Action and off-topic requests refused | 2 of 2 in the set, 6 of 6 probes | 100% |
 | Marketplace searches when the quotes were enough | 3% (1 of 36: S09, its first call in any run) | ≤ 10% |
-| Grounded explanation (judge faithfulness, prompt-change run) | 0.98, no made-up citations | ≥ 0.85, checked by hand (labels pending) |
+| Grounded explanation (judge faithfulness, prompt-change run) | 0.98, no made-up citations | ≥ 0.85, checked by hand: the hand labels validate the correctness judge (agreement 0.82, kappa 0.64, Task 5 §5), not faithfulness itself |
 | P95 latency / cost per REQ | 6.1 s / $0.004 | 30 s / $0.05 |
 
 ### 2. Production readiness: today vs. what it needs
@@ -522,5 +534,5 @@ Final run with all of the above (`evals/results/v5-final.md`, after the save fix
 3. **Say what a buyer override changes.** On REQ-1018 the review read a new Brightwater override ("confirmed stock by phone") and never mentioned it; it went with the older note that wants the ship date in writing. The decision holds up, but the buyer should hear why the override didn't change it. Ask for one reason per override that matches the REQ's vendor or part.
 4. **Search before every part answer.** "What is AN960-416?" skipped `web_search` 2 of 5 tries, and the guardrail refused those. Route part questions to `web_search` in code, or make the prompt line an order, and re-run the probes several times, not once.
 5. **A bigger test set and a held-out half** before tuning retrieval further (weighted hybrid, a reranker): at 39 cases, one setup moves 0.05 between runs, so smaller gains can't be seen.
-6. **Finish the judge validation.** The hand labels in `evals/judge_labels.md`, then agreement. Answer relevancy already mis-scores refusals (0.0 on a correct one).
+6. **Make the judge less literal.** It agrees with hand labels 0.82 (kappa 0.64) and errs only toward failing right answers: a missing talking point, one misread vendor. Score the decision and each expected point separately, so a right decision with one point missing shows as partial, and hand-label a fresh sample after each judge change. Answer relevancy mis-scores refusals (0.0 on a correct one); leave refusals out of it.
 7. **Production items** from the table above, starting with persistent memory and buyer sign-in, before any real REQ goes through it.

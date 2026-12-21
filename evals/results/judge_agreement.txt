@@ -1,0 +1,5 @@
+labelled 17; agreement 0.82; Cohen's kappa 0.64
+both pass 5, both fail 9, judge pass / human fail 0, judge fail / human pass 3
+  disagree S10: human pass, judge fail
+  disagree S17: human pass, judge fail
+  disagree T19: human pass, judge fail

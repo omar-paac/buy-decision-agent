@@ -40,11 +40,11 @@ All 7 tasks must be complete to pass; a strong task doesn't make up for a missin
   - [x] Public deployment (e.g. Vercel, Render, FastAPI Cloud), phone and laptop (https://buy-decision-agent.onrender.com, 2026-12-21)
   - [x] Tracing (e.g. LangSmith), with a link or screenshot of a trace showing retrieval, tools and memory (screenshot of the live REQ-1018 trace in the README, `docs/images/langsmith-trace.png`, 2026-12-21)
   - [x] README that gets a person running in under 10 minutes, `AGENTS.md`, `.env.example`, no secrets (no `.env.example`, by Omar's choice; the README's "Run it" section lists every variable instead)
-- [ ] **5. Evaluate: error analysis and evals**
+- [x] **5. Evaluate: error analysis and evals** (2026-12-21)
   - [x] Test set of 30+ examples (seed set + synthetic, e.g. DeepEval Synthesizer); how generated and reviewed
   - [x] Read 20+ full traces: a note per failure, a taxonomy of 2–5 failure modes, how often each occurs (27 traces, `docs/FAILURES.md`)
   - [x] Eval harness at three levels: retrieval (contextual precision/recall), agent behavior (tool use, trajectory), end to end (faithfulness, relevancy, task completion), plus 1+ custom eval for a failure mode
-  - [ ] Judge validation: if using an LLM judge, hand-label 15+ examples and report agreement (sheet ready: `evals/judge_labels.md`, 17 rows for Omar)
+  - [x] Judge validation: if using an LLM judge, hand-label 15+ examples and report agreement (17 labelled by Omar 2026-12-21: agreement 0.82, kappa 0.64)
   - [x] Average latency, cost per request, refusal rate, with the eval scores
   - [x] Conclusions against the Task 1 quality bar; biggest weaknesses
 - [x] **6. Improve: evidence-driven iteration** (2026-12-19)

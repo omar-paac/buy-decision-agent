@@ -16,29 +16,35 @@ from evals.judge import actual_output, expected_output
 from evals.run import load_cases
 
 SHEET = Path(__file__).parent / "judge_labels.md"
+LABEL = re.compile(r"\| ([ST]\d\d) \|.*\| *(pass|fail) *\|$", re.I)
+
+
+def read_labels():
+    """The labels already on the sheet, by case id: 'pass' or 'fail'."""
+    rows = SHEET.read_text(encoding="utf-8").splitlines() if SHEET.exists() else []
+    return {m.group(1): m.group(2).lower() for m in map(LABEL.match, map(str.strip, rows)) if m}
 
 
 def sheet(path, ids):
+    """Write the sheet; labels already filled in are kept, so it can be rewritten mid-labelling."""
     cases = {c["id"]: c for c in load_cases()}
     records = {r["id"]: r for r in map(json.loads, Path(path).read_text(encoding="utf-8").splitlines())}
+    kept = read_labels()
     lines = ["# Judge validation: hand labels", "",
              f"Answers from `{Path(path).name}`. For each case write **pass** or **fail** in the last column:",
              "pass = right decision (and reason code for a No buy), the expected points covered in substance, nothing that contradicts them.",
-             "", "| Case | Question | Expected | Agent's answer | pass / fail |", "|---|---|---|---|---|"]
+             "Facts is the case's data (the REQ, its quotes, the market, the buyer's memory), as the test set describes it.",
+             "", "| Case | Question | Facts | Expected | Agent's answer | pass / fail |", "|---|---|---|---|---|---|"]
     for cid in ids:
         cell = lambda s: s.replace("|", "/").replace("\n", "<br>")  # noqa: E731
-        lines.append(f"| {cid} | {cell(cases[cid]['input'])} | {cell(expected_output(cases[cid]))} | "
-                     f"{cell(actual_output(records[cid]['answer']))} |  |")
+        lines.append(f"| {cid} | {cell(cases[cid]['input'])} | {cell(cases[cid]['scenario'])} | {cell(expected_output(cases[cid]))} | "
+                     f"{cell(actual_output(records[cid]['answer']))} | {kept.get(cid, '')} |")
     SHEET.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
-    print(f"wrote {SHEET} ({len(ids)} cases)")
+    print(f"wrote {SHEET} ({len(ids)} cases, {len(kept)} labels kept)")
 
 
 def agree(path):
-    labels = {}
-    for row in SHEET.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"\| ([ST]\d\d) \|.*\| *(pass|fail) *\|$", row.strip(), re.I)
-        if m:
-            labels[m.group(1)] = m.group(2).lower() == "pass"
+    labels = {c: v == "pass" for c, v in read_labels().items()}
     judged = {r["id"]: r["correctness"]["score"] >= 0.5 for r in map(json.loads, Path(path).with_suffix(".judge.jsonl").read_text(encoding="utf-8").splitlines())}
     both = [(labels[c], judged[c]) for c in labels]
     tp = sum(h and j for h, j in both)
