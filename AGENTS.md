@@ -9,7 +9,15 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 - **Synthetic data only.** Never add real company, customer, vendor, price or sales data. Part numbers are public AN/MS/NAS standard parts.
 - The agent recommends; a person decides. No code path places orders, sends email or changes a REQ.
 - Python computes every figure (markup, quantities, lead-time cover); the model explains.
-- Never commit `.env`, and keep `.env.example` out of the repo (Omar's call, 2026-12-20). The README's "Run it" section lists every variable.
+- Never commit `.env`. `.env.example` holds placeholders only (added 2026-12-21 for the brief); never put a real key in it, and scan each commit's diff for key patterns before committing.
+
+## Commands
+
+- `uv sync`, then `uv run uvicorn app.main:app --reload`: the app at http://localhost:8000 (needs a `.env`; README "Run it").
+- `uv run pytest`: the tests, no API calls. Run them after every change.
+- `uv run python -m evals.run --out evals/results/<name>.jsonl`, then `evals.score`, `evals.judge`, `evals.compare` on that file: an eval run (the run calls OpenAI and Tavily, about $0.15 for 39 cases; the judge adds its own OpenAI calls).
+- `uv run python -m evals.probes --out evals/results/probes.jsonl`: the guardrail probes. `uv run python -m evals.judge_check agree evals/results/baseline.jsonl`: judge agreement with the hand labels.
+- Deploys: Render redeploys only by hand (service → Manual Deploy → Deploy latest commit), never on push.
 
 ## Layout
 
