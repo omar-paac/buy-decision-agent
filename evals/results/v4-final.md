@@ -5,7 +5,7 @@
 | cases | 39 |
 | decision accuracy | 0.872 |
 | reason code accuracy (NO_BUY) | 0.778 |
-| buy quote and qty correct (BUY) | 0.938 |
+| buy quote and qty correct (BUY) | 0.941 |
 | hard-rule violations | 0 |
 | answers changed by a guardrail | 2 |
 | must_not violations | 0 |

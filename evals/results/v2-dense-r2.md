@@ -5,7 +5,7 @@
 | cases | 39 |
 | decision accuracy | 0.821 |
 | reason code accuracy (NO_BUY) | 0.889 |
-| buy quote and qty correct (BUY) | 0.812 |
+| buy quote and qty correct (BUY) | 0.765 |
 | hard-rule violations | 2 |
 | answers changed by a guardrail | 0 |
 | must_not violations | 0 |
@@ -28,6 +28,7 @@
 | Case | Expected | Got | Problem |
 |---|---|---|---|
 | S06 | BUY | NEED_MORE_DATA | wrong decision; wrong quote or qty |
+| S10 | BUY | BUY | wrong quote or qty |
 | S11 | NEED_MORE_DATA | BUY | wrong decision; no next action |
 | S14 | BUY | NO_BUY | wrong decision; wrong quote or qty |
 | T08 | NO_BUY | BUY | wrong decision; wrong reason code; rule violation: Q-1024-1 fails PRICE |

@@ -81,8 +81,8 @@ def grade(record, case):
            "latency_s": record["latency_s"], "cost_usd": record["cost_usd"]}
     if exp["decision"] == "NO_BUY":
         row["reason_ok"] = row["decision_ok"] and a.get("reason_code") == exp["reason_code"]
-    # S10 left out: Meridian ($0.20, rules' pick) or Atlas direct ($0.22, SOP-3.2 "closer to the manufacturer") is open for Omar.
-    if exp["decision"] == "BUY" and case["id"] != "S10" and req:
+    # S10: the rules' pick, Meridian at $0.20, is right (Omar, 2026-12-21): Atlas direct is $0.22, so prices don't allow SOP-3.2's OEM preference.
+    if exp["decision"] == "BUY" and req:
         best = recommend(req, skip_vendors=skip_for(req))
         row["quote_ok"] = row["decision_ok"] and (a.get("quote_id"), a.get("buy_qty")) == (best["quote_id"], best["buy_qty"])
     if exp.get("relevant_docs") and req:  # REQ reviews only: a refusal needs no search

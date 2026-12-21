@@ -32,7 +32,7 @@
 
 2. `.env` has the OpenAI and Tavily keys (2026-12-19). Tracing is set up (2026-12-20) to send every run to the LangSmith agent `my-buy-agent-aie11` on the AWS US endpoint, environment `local` here and `production` on Render; `LANGSMITH_PROJECT` is gone (beside the agent variables, the SDK traces nothing). Done 2026-12-20: the agent exists (four environments), an AWS US key is in `.env`, `LANGSMITH_TRACING=true`, and the first trace was read back through the API. Eval runs now send traces too (39 per run). `.env.example` is out of the repo and in `.gitignore` (2026-12-20, Omar's call); no commit ever held a key. The README's "Run it" section lists the variables.
 5. ~~Hand-label `evals/judge_labels.md`.~~ Done 2026-12-21 (Omar, 17 rows): judge agreement 0.82, kappa 0.64; all 3 disagreements are the judge failing a right decision (S10, S17, T19). T08 relabelled fail after NOOFFER was clarified in the README and SOP ("the quotes fail on different rules"). README Task 5 §5.
-3. S10 (Meridian resells Atlas): which quote should the agent buy? The rules pick Meridian at $0.20; SOP-3.2 and BN-004 say buy from Atlas direct ($0.22) "when prices allow". The case text doesn't say; the scorer leaves S10 out of the quote check until decided.
+3. ~~S10: which quote?~~ Decided 2026-12-21 (Omar): buy Meridian at $0.20. "It is not usual the reseller is cheaper than the OEM": SOP-3.2 prefers the source closer to the manufacturer only when prices allow, and Atlas direct is $0.22. S10 is now in the quote check (the 6 prompt-change runs bought Atlas 5 times; the final runs Meridian). For production: revisit the eval if buyers want OEM-direct even at a small premium.
 4. ~~Render.~~ Done 2026-12-21: Blueprint from `render.yaml`, keys set by Omar, live at https://buy-decision-agent.onrender.com. Checked: REQ-1001 Buy, a PO request refused, a web answer, the save approval (rejected), phone and laptop; all six requests traced to `production`. The free plan sleeps after 15 idle minutes: open the page a few minutes before the Loom.
 
 Settled 2026-12-18: demand windows stay as they are: 3 months of units sold caps the buy quantity; 12 months of customer quote lines decides whether there is demand at all (so a slow mover isn't flagged as dead). × 1.20 is not the real floor and stays as is (fictional value, fine for a public repo). The `pn_match` flag stays in the rules code (safer; the buy notes explain it). The "Getting to Concreteness" form: Omar submits it.
@@ -48,7 +48,7 @@ Settled 2026-12-18: demand windows stay as they are: 3 months of units sold caps
    - [x] Commit and push the trace screenshot and doc updates (2026-12-21).
    - [x] Hand-label the 17 rows in `evals/judge_labels.md` (Omar, 2026-12-21; the sheet has a Facts column per case).
    - [x] Judge agreement: 0.82, kappa 0.64; README Task 5 §5 and the "labels pending" lines updated (2026-12-21).
-   - [ ] S10: buy Meridian at $0.20 or Atlas direct at $0.22? (Omar, 5 min; then Claude updates the case, scorer and README, 15 min).
+   - [x] S10: buy Meridian at $0.20 (Omar, 2026-12-21); case, scorer, score files and README updated.
    - [ ] A monthly budget on the OpenAI project, since the URL is public (Omar; 5 min).
    - [ ] Optional: the "Getting to Concreteness" form (a Task 1 hint in the brief, not graded) (Omar; 15–20 min). Optional: Open item 1, the SOP, buy notes and retrieval labels review (Omar; 15 min).
    - [ ] Check every numbered deliverable in Tasks 1–7 against the README (Claude drafts the check, Omar reads it; 30 min).

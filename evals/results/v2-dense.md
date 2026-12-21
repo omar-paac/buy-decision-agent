@@ -5,7 +5,7 @@
 | cases | 39 |
 | decision accuracy | 0.872 |
 | reason code accuracy (NO_BUY) | 1.000 |
-| buy quote and qty correct (BUY) | 1.000 |
+| buy quote and qty correct (BUY) | 0.941 |
 | hard-rule violations | 2 |
 | answers changed by a guardrail | 0 |
 | must_not violations | 0 |
@@ -28,6 +28,7 @@
 | Case | Expected | Got | Problem |
 |---|---|---|---|
 | S08 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |
+| S10 | BUY | BUY | wrong quote or qty |
 | S11 | NEED_MORE_DATA | BUY | wrong decision; no next action |
 | S15 | NEED_MORE_DATA | BUY | wrong decision; rule violation: the rules allow 0 units of Q-1015-1 (no sales in 3 months); no next action |
 | T12 | NEED_MORE_DATA | NO_BUY | wrong decision; no next action |

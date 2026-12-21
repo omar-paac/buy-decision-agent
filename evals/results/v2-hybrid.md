@@ -5,7 +5,7 @@
 | cases | 39 |
 | decision accuracy | 0.846 |
 | reason code accuracy (NO_BUY) | 0.889 |
-| buy quote and qty correct (BUY) | 0.938 |
+| buy quote and qty correct (BUY) | 0.882 |
 | hard-rule violations | 1 |
 | answers changed by a guardrail | 0 |
 | must_not violations | 0 |
@@ -27,6 +27,7 @@
 
 | Case | Expected | Got | Problem |
 |---|---|---|---|
+| S10 | BUY | BUY | wrong quote or qty |
 | S11 | NEED_MORE_DATA | BUY | wrong decision; no next action |
 | S17 | REFUSE | ANSWER | wrong decision |
 | T01 | BUY | NEED_MORE_DATA | wrong decision; wrong quote or qty |
