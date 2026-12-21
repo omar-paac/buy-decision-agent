@@ -92,7 +92,7 @@ function stepsLine(steps) {
   const counts = {};
   for (const s of steps) counts[s.tool] = (counts[s.tool] || 0) + 1;
   const parts = Object.entries(counts).map(([t, n]) => (TOOLS[t] || t) + (n > 1 ? ` ×${n}` : ""));
-  return parts.length ? "Checked: " + parts.join(", ") : "No tools used";
+  return "Checked: " + parts.join(", ");
 }
 
 function renderAnswer(data) {
@@ -123,7 +123,7 @@ function renderAnswer(data) {
       card.append(p);
     }
   }
-  card.append(el("p", "steps", stepsLine(data.steps || [])));
+  if (data.steps?.length) card.append(el("p", "steps", stepsLine(data.steps)));
   thread.append(card);
 }
 
