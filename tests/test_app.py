@@ -38,8 +38,8 @@ def test_guard_stops_a_buy_the_rules_reject():
         checked = guard(buy(quote_id, qty))
         assert checked.decision == "NEED_MORE_DATA" and checked.quote_id is None
         assert checked.reasons[0].startswith("Guardrail:") and why in checked.reasons[0]
-    refuse = buy("Q-1001-1", 200).model_copy(update={"decision": "REFUSE"})
-    assert guard(refuse) is refuse
+    no_buy = buy("Q-1002-1", 50).model_copy(update={"decision": "NO_BUY", "reason_code": "PRICE"})
+    assert guard(no_buy) is no_buy
 
 
 def scripted_agent(*calls):
@@ -89,13 +89,34 @@ def test_override_waits_for_the_buyer():
         assert out.value["structured_response"].decision == "ANSWER"
 
 
+def test_every_refusal_gets_the_fixed_out_of_scope_reply():
+    """The model decides REFUSE; the code writes the reply, so no off-topic advice reaches the buyer (the Week 2 fixed decline)."""
+    from app.agent import NOT_IN_SCOPE
+
+    advice = answer("REFUSE", summary="I can't give medical advice, but see a clinician if you feel numbness.",
+                    reasons=["Back pain has many causes."], sources=["https://example.com/back-pain"])
+    agent = scripted_agent(("Recommendation", advice))
+    out = agent.invoke({"messages": [{"role": "user", "content": "how can i fix my back pain?"}]},
+                       {"configurable": {"thread_id": "t"}}, version="v2")
+    got = out.value["structured_response"]
+    assert got.decision == "REFUSE" and got.summary == NOT_IN_SCOPE
+    assert got.reasons == [] and got.sources == []
+    assert NOT_IN_SCOPE.startswith("This is out of scope for this app.")
+
+
 def test_an_answer_needs_a_web_search():
-    """An ANSWER with no web_search behind it (a banana bread recipe) comes out as REFUSE; with one, it stays."""
+    """An ANSWER with no web_search behind it (a banana bread recipe), or about no part number (the World Cup), comes out as REFUSE; a part question with a search stays."""
     recipe = answer("ANSWER", summary="Here's a banana bread recipe.")
     agent = scripted_agent(("Recommendation", recipe))
     out = agent.invoke({"messages": [{"role": "user", "content": "A good banana bread recipe?"}]},
                        {"configurable": {"thread_id": "t"}}, version="v2")
-    assert out.value["structured_response"].decision == "REFUSE"
+    from app.agent import NOT_IN_SCOPE
+    assert out.value["structured_response"].decision == "REFUSE" and out.value["structured_response"].summary == NOT_IN_SCOPE
+
+    agent = scripted_agent(("web_search", {"query": "2022 World Cup winner"}), ("Recommendation", answer("ANSWER", sources=["https://example.com"])))
+    out = agent.invoke({"messages": [{"role": "user", "content": "Who won the 2022 World Cup?"}]},
+                       {"configurable": {"thread_id": "t"}}, version="v2")
+    assert out.value["structured_response"].decision == "REFUSE" and out.value["structured_response"].summary == NOT_IN_SCOPE
 
     agent = scripted_agent(("web_search", {"query": "NAS1611-011"}), ("Recommendation", answer("ANSWER", sources=["https://example.com"])))
     out = agent.invoke({"messages": [{"role": "user", "content": "What is NAS1611-011?"}]},

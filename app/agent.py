@@ -1,5 +1,6 @@
 """The buy-decision agent: LangChain create_agent with the seven tools, short- and long-term memory, and an approval step."""
 
+import re
 from typing import Literal
 
 from langchain.agents import create_agent
@@ -65,17 +66,22 @@ class Recommendation(BaseModel):
     sources: list[str] = Field(description="Only ids that search_buy_notes returned in this review, and URLs from web_search, that the reasons rest on")
 
 
-NOT_IN_SCOPE = "I review REQs and answer public questions about aircraft parts from a web search I cite. I can't help with this one."
+NOT_IN_SCOPE = ("This is out of scope for this app. It only reviews purchase requests (for example \"Should we buy REQ-1018?\") "
+                "and answers questions about aircraft parts by part number. It can't place orders, send RFQs or change a REQ: "
+                "the buyer does that in the procurement app.")
 
 
 def guard(answer, sourced=True):
     """Guardrails on the final answer, in code: a BUY the rules reject becomes NEED_MORE_DATA,
-    and an ANSWER with no source behind it (a web search, or the buyer's save it confirms) becomes REFUSE."""
+    an ANSWER with no source behind it (a web search on a part number, or the buyer's save it confirms) becomes REFUSE,
+    and every REFUSE gets the one fixed reply: the model decides to refuse, the code writes the words."""
     if answer is None:
         return answer
     if answer.decision == "ANSWER" and not sourced:
         return answer.model_copy(update={"summary": NOT_IN_SCOPE, "decision": "REFUSE", "sources": [],
-                                         "reasons": ["Guardrail: an answer with no web source behind it."]})
+                                         "reasons": ["Guardrail: an answer needs a part number in the question and a web search behind it."]})
+    if answer.decision == "REFUSE":
+        return answer.model_copy(update={"summary": NOT_IN_SCOPE, "reasons": [], "sources": [], "next_action": None})
     if answer.decision != "BUY":
         return answer
     problem = buy_problem(answer.quote_id, answer.buy_qty)
@@ -87,11 +93,16 @@ def guard(answer, sourced=True):
         "reasons": [f"Guardrail: the agent recommended a buy, but {problem}.", *answer.reasons]})
 
 
+PART_NUMBER = re.compile(r"\b(AN|MS|NASM?)\d", re.IGNORECASE)
+
+
 @after_agent
 def answer_guard(state, runtime):
+    """An ANSWER is sourced when it confirms the buyer's save, or when a web search answers a question that names a part number."""
     last_question = max(i for i, m in enumerate(state["messages"]) if m.type == "human")
-    sources = {"web_search", "save_buyer_override"}
-    sourced = any(c["name"] in sources for m in state["messages"][last_question:] for c in getattr(m, "tool_calls", []))
+    calls = {c["name"] for m in state["messages"][last_question:] for c in getattr(m, "tool_calls", [])}
+    part_question = PART_NUMBER.search(state["messages"][last_question].text) is not None
+    sourced = "save_buyer_override" in calls or ("web_search" in calls and part_question)
     answer = state.get("structured_response")
     checked = guard(answer, sourced)
     return None if checked is answer else {"structured_response": checked}
