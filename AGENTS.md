@@ -2,7 +2,7 @@
 
 Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts distributor, recommend Buy, No buy or Need more data, with reasons. AIE Bootcamp Certification Challenge; the write-up is `README.md`.
 
-**Start each session** by reading `docs/STATUS.md` (where we are, decisions, what's next), then `docs/CHALLENGE.md` (what the certification requires).
+**Start each session** by reading `docs/CHALLENGE.md` (what the certification requires).
 
 ## Hard rules
 
@@ -22,7 +22,6 @@ Buy Decision Agent: for a purchase request (REQ) at a fictional aircraft-parts d
 ## Layout
 
 - `README.md`: the challenge write-up, task by task.
-- `docs/STATUS.md`: where we are, decisions, open questions, next steps. Keep it current.
 - `docs/CHALLENGE.md`: what the certification requires, as a checklist.
 - `docs/DATA.md`: the synthetic data shapes and the tools that serve them.
 - `docs/RETRIEVAL_LABELS.md`: how `relevant_docs` were labelled, one row per case.
