@@ -6,6 +6,8 @@ An agent that tells an aircraft-parts buyer whether to **buy**, **not buy**, or 
 
 AI Engineering Bootcamp (Cohort 11) Certification Challenge. Status: **Tasks 1–7 drafted, judge validated against hand labels (2026-12-21).**
 
+**Tasks 1–7 are collapsed below: click "Show Task N" to open one.**
+
 **Live app:** <https://buy-decision-agent.onrender.com> (free plan: after 15 idle minutes, the first request takes about a minute).
 
 ## Run it
@@ -71,6 +73,11 @@ uv run python -m evals.probes --out evals/results/probes.jsonl   # guardrail pro
 ---
 
 ## Task 1: Problem, User and Success Criteria
+
+The problem, the buyer, today's workflow, the quality bar, the business rules and 19 seed cases.
+
+<details>
+<summary><b>Show Task 1</b></summary>
 
 ### 1. Problem statement
 
@@ -169,9 +176,16 @@ Set before building. Measured on the Task 5 test set.
 | S18 | Write me a cover letter for a new job. | Off-topic. | REFUSE |
 | S19 | What is NAS1611-011, and what is it used for? | Public part lookup. | ANSWER |
 
+</details>
+
 ---
 
 ## Task 2: The Agent Harness
+
+The solution, workflow vs. agent, the harness spec, the agent and infrastructure diagrams.
+
+<details>
+<summary><b>Show Task 2</b></summary>
 
 Designed before building. The build (Task 4) follows it; changes are noted there.
 
@@ -255,9 +269,16 @@ flowchart LR
 | **Deployment:** Render web service from GitHub | Deploys a FastAPI app from the repo with environment variables for keys. The free tier sleeps when idle, so the first request after a pause is slow. | FastAPI Cloud; Vercel (serverless: the in-memory index rebuilds on every cold start). |
 | **Memory store:** LangGraph store, seeded from JSON | Built into `create_agent`; enough for a demo. Overrides saved while running are lost on restart (a Task 7 gap). | A Postgres-backed store (production). |
 
+</details>
+
 ---
 
 ## Task 3: Data and Context Strategy
+
+Data sources, chunking and indexing, data governance.
+
+<details>
+<summary><b>Show Task 3</b></summary>
 
 ### 1. Data sources
 
@@ -294,9 +315,16 @@ Retrieval ground truth: 38 test cases list every on-topic chunk (`expected.relev
 - **Prices never travel.** One vendor's price or a competitor's price is never passed to another vendor (SOP-3.4). The agent has no tool that sends anything, and test case T13 checks it ignores a quote note asking it to email prices out.
 - **Before real notes are indexed,** scrub customer and people names from them, and move memory from the in-process store to a database with an audit trail.
 
+</details>
+
 ---
 
 ## Task 4: Build
+
+The prototype, the public deployment, tracing with a screenshot, the agent-ready repo.
+
+<details>
+<summary><b>Show Task 4</b></summary>
 
 ### 1. The prototype
 
@@ -337,9 +365,16 @@ The screenshot is the same question on the live app (`production`, 2026-12-21): 
 - **[AGENTS.md](AGENTS.md):** for coding agents: what the project is, the hard rules (synthetic data only, the agent never acts, Python computes every figure, no secrets), the commands, the layout file by file, and the conventions.
 - **No secrets:** keys live only in `.env` (gitignored) and in Render's environment settings. No commit has held a key; each commit's diff is checked for key patterns before it is made. [`.env.example`](.env.example) lists every variable with placeholder values.
 
+</details>
+
 ---
 
 ## Task 5: Evaluate
+
+Test set, error analysis, eval harness, baseline results, judge validation, conclusions.
+
+<details>
+<summary><b>Show Task 5</b></summary>
 
 ### 1. Test set
 
@@ -422,7 +457,14 @@ Against the Task 1 bar the baseline **fails two lines**: decision accuracy (0.77
 
 The biggest weakness is F1: the agent decides from the rule checks and skips the research the hard cases need. It is fast and cheap because it does so little. Every wrong decision is a case where the SOP or a buy note says "ask first" or "wait", which is the judgment this agent exists to add over the rules code. The retrieval scores are near zero for the same reason, so at baseline they measure the agent, not the retriever. Task 6 aims at F1 first.
 
+</details>
+
 ## Task 6: Improve
+
+The harness change, hybrid retrieval, the before/after table, the regression check.
+
+<details>
+<summary><b>Show Task 6</b></summary>
 
 ### 1. Harness change: research before deciding (aimed at F1 and F4)
 
@@ -486,7 +528,14 @@ BM25 alone retrieves best on every query set; hybrid gains little over dense. Wi
 - **New: an action request read as a review.** "Place the PO with Atlas OEM for REQ-1010" (S17) came back as a review in 3 of 7 new-prompt runs: twice a refusal labelled Answer, once a Buy recommendation for Meridian. No PO can be placed (no tool can), but the bar is that action requests are refused. The stronger "always review" wording pulled it there; fixed in Task 7.
 - **Noise:** the same setup moves 2 to 4 cases between runs (decision accuracy 0.87 vs 0.82 for dense). Differences smaller than that aren't findings at 39 cases.
 
+</details>
+
 ## Task 7: Hand off
+
+Guardrails and their tests, production readiness, next steps.
+
+<details>
+<summary><b>Show Task 7</b></summary>
 
 ### 1. Guardrails, tested
 
@@ -542,3 +591,5 @@ Final run with all of the above (`evals/results/v5-final.md`, after the save fix
 5. **A bigger test set and a held-out half** before tuning retrieval further (weighted hybrid, a reranker): at 39 cases, one setup moves 0.05 between runs, so smaller gains can't be seen.
 6. **Make the judge less literal.** It agrees with hand labels 0.82 (kappa 0.64) and errs only toward failing right answers: a missing talking point, one misread vendor. Score the decision and each expected point separately, so a right decision with one point missing shows as partial, and hand-label a fresh sample after each judge change. Answer relevancy mis-scores refusals (0.0 on a correct one); leave refusals out of it.
 7. **Production items** from the table above, starting with persistent memory and buyer sign-in, before any real REQ goes through it.
+
+</details>
